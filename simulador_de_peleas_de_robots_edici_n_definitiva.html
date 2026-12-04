@@ -1,0 +1,3316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ARENA BOT // Simulador Definitivo de Combate de Robots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090b0f;
+      --bg-panel: #131720;
+      --bg-card: #1a202c;
+      --border-steel: #2a3446;
+      --accent-amber: #f59e0b;
+      --accent-amber-glow: rgba(245, 158, 11, 0.35);
+      --team-1: #3b82f6;
+      --team-2: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --cyan: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(245, 158, 11, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 100%, rgba(59, 130, 246, 0.08), transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .font-tech {
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Botones industriales */
+    .btn {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border-steel);
+      background: linear-gradient(180deg, #252e40 0%, #181f2d 100%);
+      color: var(--text-main);
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .btn:hover {
+      border-color: #475569;
+      transform: translateY(-1px);
+      background: linear-gradient(180deg, #2d384e 0%, #1f2738 100%);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-color: #fbbf24;
+      color: #090b0f;
+      box-shadow: 0 4px 18px var(--accent-amber-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      border-color: #fde68a;
+      color: #090b0f;
+    }
+
+    .btn-sm {
+      padding: 0.36rem 0.72rem;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .btn-xs {
+      padding: 0.22rem 0.5rem;
+      font-size: 0.68rem;
+      border-radius: 6px;
+    }
+
+    /* ================= LOBBY / CONFIGURACIÓN ================= */
+    #lobby-screen {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1rem 1.15rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .lobby-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border-bottom: 1px solid var(--border-steel);
+      padding-bottom: 0.8rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px var(--accent-amber-glow);
+      border: 1px solid #fde68a;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-radius: 10px;
+      padding: 0.2rem;
+      gap: 0.18rem;
+    }
+
+    .pill-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0 0.42rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .pill-btn {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 0.26rem 0.56rem;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { color: var(--text-main); }
+    .pill-btn.active { background: var(--accent-amber); color: #090b0f; }
+    .pill-btn.ai-lvl.active[data-ai="rookie"] { background: #22c55e; color: #052e16; }
+    .pill-btn.ai-lvl.active[data-ai="veteran"] { background: #f59e0b; color: #090b0f; }
+    .pill-btn.ai-lvl.active[data-ai="champion"] { background: #ef4444; color: #ffffff; }
+
+    /* Selector de modos */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .mode-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-steel);
+      border-radius: 12px;
+      padding: 0.72rem 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      border-color: #4b5a75;
+      background: #1a202d;
+    }
+
+    .mode-card.active {
+      border-color: var(--accent-amber);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(19, 23, 32, 0.96));
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
+    }
+
+    .mode-card .mode-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 0.16rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-card .mode-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .badge {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.13rem 0.44rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-team1 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .badge-team2 { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-ctrl { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-warn { background: rgba(249, 115, 22, 0.24); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.55); }
+    .badge-grab { background: rgba(168, 85, 247, 0.24); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.55); }
+
+    /* Grid de personalización */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .robots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .robot-config-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-radius: 14px;
+      padding: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .robot-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .robot-card-header h3 { font-size: 0.98rem; }
+
+    .preview-row {
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      gap: 0.7rem;
+      align-items: center;
+      background: radial-gradient(circle at 30% 50%, #1e2636 0%, #0e121a 100%);
+      border: 1px solid var(--border-steel);
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+    }
+
+    .preview-row canvas {
+      width: 122px;
+      height: 104px;
+      display: block;
+    }
+
+    .mini-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .stat-line {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .stat-line-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-track {
+      height: 5px;
+      background: #0b0e14;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .option-label {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .tech-select {
+      width: 100%;
+      background: #0e131d;
+      color: var(--text-main);
+      border: 1px solid var(--border-steel);
+      border-radius: 8px;
+      padding: 0.44rem 0.6rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .tech-select:hover, .tech-select:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .spec-hint {
+      font-size: 0.69rem;
+      color: #cbd5e1;
+      line-height: 1.28;
+      background: rgba(15, 23, 42, 0.55);
+      border-left: 2px solid var(--accent-amber);
+      padding: 0.26rem 0.48rem;
+      border-radius: 4px;
+    }
+
+    .swatches-row {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+      transform: scale(1.08);
+    }
+
+    .color-picker-wrap {
+      position: relative;
+      width: 24px;
+      height: 20px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border-steel);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .color-picker-wrap input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: 38px;
+      height: 38px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .lobby-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-radius: 14px;
+      padding: 0.8rem 1.1rem;
+    }
+
+    .controls-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .keycap {
+      display: inline-block;
+      background: #232b3b;
+      border: 1px solid #475569;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 0.05rem 0.35rem;
+      font-family: 'Chakra Petch', monospace;
+      font-weight: 700;
+      font-size: 0.69rem;
+      color: #f8fafc;
+    }
+
+    /* ================= PANTALLA DE COMBATE ================= */
+    #battle-screen {
+      width: 100%;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0.48rem 0.8rem;
+      gap: 0.48rem;
+    }
+
+    .battle-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-radius: 12px;
+      padding: 0.35rem 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .timer-box {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      background: #0b0e14;
+      border: 1px solid var(--border-steel);
+      padding: 0.14rem 0.8rem;
+      border-radius: 8px;
+      min-width: 84px;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+    }
+
+    .battle-main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .hud-column {
+      width: 268px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .hud-robot-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-left: 4px solid var(--accent-amber);
+      border-radius: 10px;
+      padding: 0.52rem 0.66rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-robot-card.ko {
+      opacity: 0.45;
+      filter: grayscale(0.75);
+    }
+
+    .hud-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .hud-robot-name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .hud-sub-spec {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: -0.15rem;
+    }
+
+    .hud-alerts {
+      display: flex;
+      gap: 0.28rem;
+      flex-wrap: wrap;
+      min-height: 0;
+    }
+
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #0a0d13;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bar-fill-hp {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.1s ease-out;
+    }
+
+    .bar-fill-weapon {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      transition: width 0.06s linear;
+    }
+
+    .subsystems-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.38rem;
+    }
+
+    .sub-box {
+      background: #0d1118;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 0.22rem 0.36rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .sub-box-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sub-track {
+      height: 4px;
+      background: #1a2130;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sub-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    .arena-wrapper {
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #arena-canvas {
+      border-radius: 12px;
+      border: 2px solid #334155;
+      box-shadow: 0 0 38px rgba(0, 0, 0, 0.78), inset 0 0 20px rgba(0, 0, 0, 0.5);
+      background: #141820;
+      display: block;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 13, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-top: 3px solid var(--accent-amber);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 620px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .modal-card h2 {
+      font-size: 1.65rem;
+      text-transform: uppercase;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      text-align: left;
+      background: #0e121a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-steel);
+    }
+
+    .stats-table th, .stats-table td {
+      padding: 0.45rem 0.58rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stats-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.7rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .battle-main {
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .hud-column {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        overflow-y: visible;
+      }
+      .hud-robot-card {
+        flex: 1 1 175px;
+        padding: 0.38rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA DE LOBBY / CONFIGURACIÓN ================= -->
+  <section id="lobby-screen">
+    <header class="lobby-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#090b0f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v18"/>
+            <path d="M8 7l8 10"/>
+            <path d="M16 7l-8 10"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ARENA BOT // COMBATE DE ROBOTS</h1>
+          <p>10 Chasis · 9 Armas · Físicas 2.5D con lanzamientos y agarre · Giro ágil · IA en 3 niveles</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="pill-group" role="group" aria-label="Dificultad de la IA">
+          <span class="pill-label">🤖 IA</span>
+          <button class="pill-btn ai-lvl" data-ai="rookie" type="button">Novato</button>
+          <button class="pill-btn ai-lvl active" data-ai="veteran" type="button">Veterano</button>
+          <button class="pill-btn ai-lvl" data-ai="champion" type="button">Campeón</button>
+        </div>
+
+        <div class="pill-group" role="group" aria-label="Duración del combate">
+          <span class="pill-label">⏱ Tiempo</span>
+          <button class="pill-btn dur-btn active" data-sec="60" type="button">1:00</button>
+          <button class="pill-btn dur-btn" data-sec="90" type="button">1:30</button>
+          <button class="pill-btn dur-btn" data-sec="120" type="button">2:00</button>
+          <button class="pill-btn dur-btn" data-sec="180" type="button">3:00</button>
+        </div>
+
+        <button id="btn-lobby-mute" class="btn btn-sm" type="button">🔊 Sonido: ON</button>
+      </div>
+    </header>
+
+    <!-- Selector de modo de juego -->
+    <div>
+      <h2 class="font-tech" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 0.4rem; text-transform: uppercase;">1. Modo de Combate</h2>
+      <div class="mode-selector" id="mode-selector">
+        <button class="mode-card active" data-mode="1vIA" type="button">
+          <div class="mode-title">1 vs IA <span class="badge badge-ctrl">1 Jugador</span></div>
+          <div class="mode-desc">Duelo directo contra un robot controlado por la IA del nivel seleccionado.</div>
+        </button>
+        <button class="mode-card" data-mode="2v2IA" type="button">
+          <div class="mode-title">2 vs 2 (Aliado IA) <span class="badge badge-ctrl">1 Jugador</span></div>
+          <div class="mode-desc">Equipo Azul (Tú + Aliado IA) contra Equipo Rojo (2 Robots IA).</div>
+        </button>
+        <button class="mode-card" data-mode="2v2Coop" type="button">
+          <div class="mode-title">2 vs 2 Cooperativo <span class="badge badge-ctrl">2 Jugadores</span></div>
+          <div class="mode-desc">Jugador 1 y Jugador 2 juntos contra 2 robots enemigos IA.</div>
+        </button>
+        <button class="mode-card" data-mode="1v1Local" type="button">
+          <div class="mode-title">1 vs 1 Local <span class="badge badge-ctrl">2 Jugadores</span></div>
+          <div class="mode-desc">Jugador 1 contra Jugador 2 en el mismo teclado.</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjetas de personalización -->
+    <div>
+      <div class="section-head">
+        <h2 class="font-tech" style="font-size: 0.86rem; color: var(--text-muted); text-transform: uppercase;">2. Personaliza Chasis (10), Arma (9) y Colores</h2>
+        <button id="btn-randomize-all" class="btn btn-sm" type="button">🎲 Aleatorio Global</button>
+      </div>
+      <div class="robots-grid" id="robots-config-grid"></div>
+    </div>
+
+    <!-- Pie del lobby -->
+    <div class="lobby-footer">
+      <div class="controls-legend">
+        <div><strong>Jugador 1:</strong> <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> conducir · <span class="keycap">Espacio</span> Activar Arma / Overdrive</div>
+        <div><strong>Jugador 2:</strong> <span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span> conducir · <span class="keycap">Enter</span> Activar Arma / Overdrive</div>
+        <div><strong>Pausa:</strong> <span class="keycap">P</span> / <span class="keycap">Esc</span></div>
+      </div>
+      <button id="btn-start-battle" class="btn btn-primary" type="button" style="font-size: 0.98rem; padding: 0.72rem 1.65rem;">
+        ⚡ ¡INICIAR COMBATE!
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA DE COMBATE ================= -->
+  <section id="battle-screen" class="hidden">
+    <div class="battle-topbar">
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <span class="font-tech" style="font-weight: 700; color: var(--text-main); font-size: 0.85rem;" id="hud-mode-label">1 VS IA</span>
+        <span class="badge badge-ctrl" id="hud-ai-badge">IA: VETERANO</span>
+      </div>
+      <div class="timer-box" id="battle-timer">01:00</div>
+      <div class="topbar-actions">
+        <button id="btn-battle-mute" class="btn btn-sm" type="button">🔊</button>
+        <button id="btn-pause" class="btn btn-sm" type="button">⏸ Pausa</button>
+        <button id="btn-restart" class="btn btn-sm" type="button">↻ Reiniciar</button>
+        <button id="btn-back-lobby" class="btn btn-sm" type="button">⚙ Configurar</button>
+      </div>
+    </div>
+
+    <div class="battle-main">
+      <div class="hud-column" id="hud-team-1"></div>
+      <div class="arena-wrapper" id="arena-wrapper">
+        <canvas id="arena-canvas"></canvas>
+      </div>
+      <div class="hud-column" id="hud-team-2"></div>
+    </div>
+  </section>
+
+  <!-- ================= OVERLAY PAUSA ================= -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2>COMBATE EN PAUSA</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">Sistemas hidráulicos y motores en espera.</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn btn-primary" type="button">▶ Continuar</button>
+        <button id="btn-pause-lobby" class="btn" type="button">⚙ Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAY FIN DE COMBATE ================= -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div id="winner-badge" class="badge badge-ctrl" style="align-self: center; font-size: 0.8rem; padding: 0.25rem 0.85rem;">FIN DEL COMBATE</div>
+      <h2 id="winner-title">¡VICTORIA!</h2>
+      <p id="winner-subtitle" style="color: var(--text-muted); font-size: 0.88rem;"></p>
+
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>Robot</th>
+            <th>Chasis · Arma</th>
+            <th>Estado</th>
+            <th>Daño</th>
+            <th>Lanz./Agarres</th>
+          </tr>
+        </thead>
+        <tbody id="stats-tbody"></tbody>
+      </table>
+
+      <div class="modal-actions">
+        <button id="btn-rematch" class="btn btn-primary" type="button">🔥 Revancha</button>
+        <button id="btn-gameover-lobby" class="btn" type="button">⚙ Cambiar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. MOTOR DE AUDIO PROCEDURAL (Web Audio API)
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.humOsc = null;
+        this.humGain = null;
+        this.initialized = false;
+        this.lastFlameSound = 0;
+        this.lastSawSound = 0;
+      }
+
+      init() {
+        if (this.initialized) {
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+
+          this.humOsc = this.ctx.createOscillator();
+          this.humGain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+
+          this.humOsc.type = 'sawtooth';
+          this.humOsc.frequency.value = 58;
+          filter.type = 'lowpass';
+          filter.frequency.value = 300;
+          this.humGain.gain.value = 0;
+
+          this.humOsc.connect(filter);
+          filter.connect(this.humGain);
+          this.humGain.connect(this.ctx.destination);
+          this.humOsc.start();
+          this.initialized = true;
+        } catch (e) {
+          console.warn('Web Audio API no disponible:', e);
+        }
+      }
+
+      setMuted(muted) {
+        this.muted = muted;
+        if (this.humGain && this.ctx) {
+          this.humGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+        }
+      }
+
+      updateSpinnerHum(maxRpmRatio, active) {
+        if (!this.initialized || !this.ctx || !this.humGain) return;
+        const now = this.ctx.currentTime;
+        if (this.muted || !active || maxRpmRatio <= 0.05) {
+          this.humGain.gain.setTargetAtTime(0, now, 0.08);
+          return;
+        }
+        const targetFreq = 50 + maxRpmRatio * 165;
+        const targetVol = 0.01 + maxRpmRatio * 0.028;
+        this.humOsc.frequency.setTargetAtTime(targetFreq, now, 0.08);
+        this.humGain.gain.setTargetAtTime(targetVol, now, 0.08);
+      }
+
+      playHorn(isEnd = false) {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const dur = isEnd ? 0.65 : 0.42;
+        [185, 233].forEach(freq => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          if (isEnd) osc.frequency.linearRampToValueAtTime(freq * 0.9, now + dur);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 900;
+
+          osc.connect(lp);
+          lp.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        });
+      }
+
+      playMetalHit(intensity = 0.7) {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const clamped = Math.min(1, Math.max(0.15, intensity));
+
+        const bufferSize = Math.floor(this.ctx.sampleRate * (0.08 + clamped * 0.13));
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const bandpass = this.ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.value = 1150 + clamped * 1600;
+        bandpass.Q.value = 1.4;
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.24 * clamped, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12 + clamped * 0.14);
+
+        noise.connect(bandpass);
+        bandpass.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        [310 + clamped * 220, 740 + clamped * 360].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.45, now + 0.15);
+
+          gain.gain.setValueAtTime(0.13 * clamped, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        });
+      }
+
+      playHammerSwing() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.13);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1400, now);
+        hp.frequency.exponentialRampToValueAtTime(450, now + 0.12);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        noise.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playHammerImpact(hitRobot = true) {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(hitRobot ? 165 : 110, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.22);
+
+        gain.gain.setValueAtTime(hitRobot ? 0.32 : 0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+        if (hitRobot) this.playMetalHit(0.9);
+      }
+
+      playFlameTick() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastFlameSound < 0.085) return;
+        this.lastFlameSound = now;
+
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.11);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'bandpass';
+        lp.frequency.value = 340 + Math.random() * 140;
+        lp.Q.value = 0.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+        noise.connect(lp);
+        lp.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playSawGrind() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastSawSound < 0.065) return;
+        this.lastSawSound = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(920 + Math.random() * 260, now);
+        osc.frequency.linearRampToValueAtTime(620, now + 0.06);
+
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      playClampSnap() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(68, now + 0.14);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      playFlipperFire() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Estallido neumático (hiss + golpe grave)
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.18);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1800;
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.2, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        noise.connect(hp); hp.connect(ng); ng.connect(this.ctx.destination);
+        noise.start(now);
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.2);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+      }
+
+      playWallHit(intensity = 0.5) {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const clamped = Math.min(1, Math.max(0.15, intensity));
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.13);
+        gain.gain.setValueAtTime(0.22 * clamped, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+      }
+
+      playKO() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.55);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.6);
+        this.playMetalHit(1.0);
+      }
+
+      playBoost() {
+        if (this.muted || !this.initialized || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(230, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.21);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       2. CATÁLOGO DE 10 CHASIS, 9 ARMAS, NIVELES DE IA Y CONSTANTES
+       ========================================================================= */
+    const ARENA_SIZE = 800;
+    const WALL_THICKNESS = 28;
+    const GRAVITY = 780;
+    let selectedDuration = 60;
+    let selectedAILevel = 'veteran';
+
+    const AI_DIFFICULTIES = {
+      rookie: {
+        key: 'rookie', label: 'Novato',
+        reactionInterval: 0.26, aimNoise: 0.24, leadFactor: 0.05,
+        flankDistance: 0, turnGain: 2.3, throttleMax: 0.78,
+        useSpecial: true, specialChance: 0.45, retreatToSpin: false, wallSlamSmart: false
+      },
+      veteran: {
+        key: 'veteran', label: 'Veterano',
+        reactionInterval: 0.08, aimNoise: 0.06, leadFactor: 0.18,
+        flankDistance: 46, turnGain: 3.5, throttleMax: 0.96,
+        useSpecial: true, specialChance: 0.85, retreatToSpin: true, wallSlamSmart: true
+      },
+      champion: {
+        key: 'champion', label: 'Campeón',
+        reactionInterval: 0.02, aimNoise: 0.0, leadFactor: 0.28,
+        flankDistance: 72, turnGain: 4.6, throttleMax: 1.0,
+        useSpecial: true, specialChance: 1.0, retreatToSpin: true, wallSlamSmart: true
+      }
+    };
+
+    // 10 CHASIS ÚNICOS (Giro rápido y ágil en todos, durabilidad 145–270 HP)
+    const CHASSIS_SPECS = {
+      balanced: {
+        key: 'balanced', name: 'Equilibrado', shortName: 'Equilib.',
+        mass: 110, inertia: 14000, maxHp: 195,
+        engineForce: 70000, maxSpeed: 270, turnTorque: 510000, angularDamping: 8.8, lateralGrip: 7.8,
+        radius: 28, wedgeMitigation: 0.22, flankImmune: false, wheelArmor: 1.0, reachBonus: 0,
+        trait: '4 ruedas y cuña frontal clásica. Balanceado en todo.',
+        uiStats: { armor: 72, speed: 75, turn: 82 }
+      },
+      tank: {
+        key: 'tank', name: 'Tanque Blindado', shortName: 'Tanque',
+        mass: 165, inertia: 25000, maxHp: 260,
+        engineForce: 84000, maxSpeed: 215, turnTorque: 740000, angularDamping: 8.5, lateralGrip: 10.5,
+        radius: 31, wedgeMitigation: 0.20, flankImmune: false, wheelArmor: 0.75, reachBonus: 0,
+        trait: 'Orugas anchas, gran masa y altísima resistencia al empuje.',
+        uiStats: { armor: 96, speed: 55, turn: 70 }
+      },
+      interceptor: {
+        key: 'interceptor', name: 'Interceptor Ligero', shortName: 'Intercep.',
+        mass: 75, inertia: 8200, maxHp: 145,
+        engineForce: 60000, maxSpeed: 330, turnTorque: 370000, angularDamping: 9.4, lateralGrip: 6.8,
+        radius: 25, wedgeMitigation: 0.10, flankImmune: false, wheelArmor: 1.1, reachBonus: 0,
+        trait: '2 ruedas grandes traseras. Velocidad y giro máximos.',
+        uiStats: { armor: 54, speed: 96, turn: 100 }
+      },
+      wedge: {
+        key: 'wedge', name: 'Cuña Baja (Wedge)', shortName: 'Cuña Baja',
+        mass: 125, inertia: 16500, maxHp: 215,
+        engineForce: 73000, maxSpeed: 255, turnTorque: 560000, angularDamping: 8.7, lateralGrip: 8.5,
+        radius: 29, wedgeMitigation: 0.35, flankImmune: false, wheelArmor: 0.9, reachBonus: 2,
+        trait: 'Faldones blindados: reduce un 35% el daño frontal recibido.',
+        uiStats: { armor: 82, speed: 70, turn: 78 }
+      },
+      octagon: {
+        key: 'octagon', name: 'Octágono 360', shortName: 'Octágono',
+        mass: 135, inertia: 17500, maxHp: 225,
+        engineForce: 75000, maxSpeed: 248, turnTorque: 600000, angularDamping: 8.8, lateralGrip: 8.2,
+        radius: 29, wedgeMitigation: 0.15, flankImmune: true, wheelArmor: 0.8, reachBonus: 0,
+        trait: 'Blindaje perimetral uniforme: sin daño extra por flanco o espalda.',
+        uiStats: { armor: 86, speed: 68, turn: 80 }
+      },
+      catamaran: {
+        key: 'catamaran', name: 'Catamarán', shortName: 'Catamarán',
+        mass: 105, inertia: 12500, maxHp: 190,
+        engineForce: 69000, maxSpeed: 280, turnTorque: 530000, angularDamping: 9.2, lateralGrip: 8.6,
+        radius: 28, wedgeMitigation: 0.18, flankImmune: false, wheelArmor: 1.0, reachBonus: 4,
+        trait: 'Doble pontón lateral con hueco frontal. Par de giro sobresaliente.',
+        uiStats: { armor: 70, speed: 80, turn: 94 }
+      },
+      brawler: {
+        key: 'brawler', name: 'Brawler 4x4', shortName: 'Brawler',
+        mass: 120, inertia: 15000, maxHp: 210,
+        engineForce: 88000, maxSpeed: 275, turnTorque: 580000, angularDamping: 9.0, lateralGrip: 11.2,
+        radius: 28, wedgeMitigation: 0.20, flankImmune: false, wheelArmor: 0.85, reachBonus: 0,
+        trait: '4 ruedas todoterreno de máximo agarre y aceleración explosiva.',
+        uiStats: { armor: 78, speed: 84, turn: 86 }
+      },
+      fork: {
+        key: 'fork', name: 'Horquilla (Fork)', shortName: 'Horquilla',
+        mass: 100, inertia: 13000, maxHp: 185,
+        engineForce: 68000, maxSpeed: 285, turnTorque: 490000, angularDamping: 9.0, lateralGrip: 8.0,
+        radius: 27, wedgeMitigation: 0.26, flankImmune: false, wheelArmor: 1.0, reachBonus: 9,
+        trait: 'Dos horquillas delanteras que mejoran el control y alcance frontal.',
+        uiStats: { armor: 68, speed: 82, turn: 84 }
+      },
+      hexagon: {
+        key: 'hexagon', name: 'Hexágono Pesado', shortName: 'Hexágono',
+        mass: 175, inertia: 27000, maxHp: 270,
+        engineForce: 86000, maxSpeed: 210, turnTorque: 760000, angularDamping: 8.5, lateralGrip: 9.8,
+        radius: 31, wedgeMitigation: 0.22, flankImmune: false, wheelArmor: 0.22, reachBonus: 0,
+        trait: '6 ruedas internas blindadas: máxima integridad y desgaste mínimo de ruedas.',
+        uiStats: { armor: 100, speed: 52, turn: 68 }
+      },
+      viper: {
+        key: 'viper', name: 'Delta Viper', shortName: 'Delta Viper',
+        mass: 82, inertia: 9200, maxHp: 155,
+        engineForce: 66000, maxSpeed: 345, turnTorque: 395000, angularDamping: 9.3, lateralGrip: 7.4,
+        radius: 26, wedgeMitigation: 0.24, flankImmune: false, wheelArmor: 1.0, reachBonus: 3,
+        trait: 'Silueta triangular aerodinámica. Máxima velocidad punta para embestidas.',
+        uiStats: { armor: 58, speed: 100, turn: 95 }
+      }
+    };
+
+    // 9 ARMAS ÚNICAS
+    const WEAPON_SPECS = {
+      spinner: {
+        key: 'spinner', name: 'Spinner Vertical', shortName: 'Spinner V.',
+        barLabel: 'VELOCIDAD RPM', isSpin: true,
+        desc: 'Disco vertical frontal + Overdrive. Gran golpe ascendente y daño extra por flanco.'
+      },
+      hammer: {
+        key: 'hammer', name: 'Martillo Neumático', shortName: 'Martillo',
+        barLabel: 'PRESIÓN', isSpin: false,
+        desc: 'Golpe superior rápido que ignora cuñas frontales y daña subsistemas internos.'
+      },
+      horizontal: {
+        key: 'horizontal', name: 'Spinner Horizontal+', shortName: 'Spinner H+',
+        barLabel: 'VELOCIDAD RPM', isSpin: true,
+        desc: 'Cuchilla ancha frontal con estela cinética, barrido lateral y retroceso newtoniano.'
+      },
+      drum: {
+        key: 'drum', name: 'Tambor Rotatorio (Drum)', shortName: 'Tambor',
+        barLabel: 'VELOCIDAD RPM', isSpin: true,
+        desc: 'Cilindro pesado de altísimas RPM, gran resistencia, golpes frecuentes y mini-salto.'
+      },
+      flamethrower: {
+        key: 'flamethrower', name: 'Lanzallamas', shortName: 'Lanzallamas',
+        barLabel: 'COMBUSTIBLE', isSpin: false,
+        desc: 'Mantén Acción para proyectar fuego continuo: daño térmico y sobrecalentamiento.'
+      },
+      hammersaw: {
+        key: 'hammersaw', name: 'Hammer Saw (Sierra)', shortName: 'Hammer Saw',
+        barLabel: 'CARGA BRAZO', isSpin: false,
+        desc: 'Abate una sierra circular sobre el chasis enemigo (~0.45s), ignorando cuñas.'
+      },
+      clamp: {
+        key: 'clamp', name: 'Pinza Hidráulica', shortName: 'Pinza',
+        barLabel: 'PRESIÓN PINZA', isSpin: false,
+        desc: 'Atrapa y sujeta físicamente al rival (~2.4s) para arrastrarlo contra las paredes.'
+      },
+      fullbody: {
+        key: 'fullbody', name: 'Spinner Integral 360°', shortName: 'Integral 360°',
+        barLabel: 'RPM ANILLO', isSpin: true,
+        desc: 'Caparazón exterior giratorio 360°. Protege el perímetro y golpea desde cualquier ángulo.'
+      },
+      flipper: {
+        key: 'flipper', name: 'Lanzador (Flipper)', shortName: 'Lanzador',
+        barLabel: 'GAS NEUMÁTICO', isSpin: false,
+        desc: 'Pala neumática frontal que lanza violentamente al rival por los aires (daño al caer).'
+      }
+    };
+
+    const CHASSIS_KEYS = Object.keys(CHASSIS_SPECS);
+    const WEAPON_KEYS = Object.keys(WEAPON_SPECS);
+    const CHASSIS_SWATCHES = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#475569', '#eab308'];
+    const WEAPON_SWATCHES = ['#f59e0b', '#38bdf8', '#f43f5e', '#a3e635', '#e2e8f0', '#c084fc', '#fb923c', '#2dd4bf'];
+
+    const MODE_TEMPLATES = {
+      '1vIA': {
+        label: '1 VS IA',
+        robots: [
+          { id: 'r1', name: 'Jugador 1', team: 1, control: 'P1', chassis: 'balanced', weapon: 'flipper', chassisColor: '#2563eb', weaponColor: '#f59e0b' },
+          { id: 'r2', name: 'Bot Alfa', team: 2, control: 'AI', chassis: 'octagon', weapon: 'fullbody', chassisColor: '#dc2626', weaponColor: '#38bdf8' }
+        ]
+      },
+      '2v2IA': {
+        label: '2 VS 2 (ALIADO IA)',
+        robots: [
+          { id: 'r1', name: 'Jugador 1', team: 1, control: 'P1', chassis: 'brawler', weapon: 'drum', chassisColor: '#2563eb', weaponColor: '#f59e0b' },
+          { id: 'r2', name: 'Aliado IA', team: 1, control: 'AI', chassis: 'tank', weapon: 'clamp', chassisColor: '#0891b2', weaponColor: '#a3e635' },
+          { id: 'r3', name: 'Rival IA 1', team: 2, control: 'AI', chassis: 'viper', weapon: 'flamethrower', chassisColor: '#dc2626', weaponColor: '#fb923c' },
+          { id: 'r4', name: 'Rival IA 2', team: 2, control: 'AI', chassis: 'hexagon', weapon: 'hammersaw', chassisColor: '#9333ea', weaponColor: '#f43f5e' }
+        ]
+      },
+      '2v2Coop': {
+        label: '2 VS 2 COOPERATIVO',
+        robots: [
+          { id: 'r1', name: 'Jugador 1', team: 1, control: 'P1', chassis: 'fork', weapon: 'flipper', chassisColor: '#2563eb', weaponColor: '#f59e0b' },
+          { id: 'r2', name: 'Jugador 2', team: 1, control: 'P2', chassis: 'catamaran', weapon: 'hammersaw', chassisColor: '#16a34a', weaponColor: '#38bdf8' },
+          { id: 'r3', name: 'Rival IA 1', team: 2, control: 'AI', chassis: 'wedge', weapon: 'horizontal', chassisColor: '#dc2626', weaponColor: '#fb923c' },
+          { id: 'r4', name: 'Rival IA 2', team: 2, control: 'AI', chassis: 'octagon', weapon: 'fullbody', chassisColor: '#9333ea', weaponColor: '#e2e8f0' }
+        ]
+      },
+      '1v1Local': {
+        label: '1 VS 1 (2 JUGADORES)',
+        robots: [
+          { id: 'r1', name: 'Jugador 1', team: 1, control: 'P1', chassis: 'balanced', weapon: 'spinner', chassisColor: '#2563eb', weaponColor: '#f59e0b' },
+          { id: 'r2', name: 'Jugador 2', team: 2, control: 'P2', chassis: 'wedge', weapon: 'flipper', chassisColor: '#dc2626', weaponColor: '#a3e635' }
+        ]
+      }
+    };
+
+    let currentMode = '1vIA';
+    let robotConfigs = JSON.parse(JSON.stringify(MODE_TEMPLATES[currentMode].robots));
+
+    /* =========================================================================
+       3. RENDERIZADO DE LOS 10 CHASIS Y 9 ARMAS (con física 2.5D)
+       ========================================================================= */
+    function drawRobotShape(ctx, robot, timeSec = 0) {
+      const z = robot.z || 0;
+      const airScale = 1 + z / 165;
+      const isKO = !robot.alive;
+      const chassisType = robot.chassis || 'balanced';
+      const weaponType = robot.weapon || 'spinner';
+      const hpRatio = robot.maxHp ? (robot.hp / robot.maxHp) : 1;
+
+      // 1. Sombra proyectada en el suelo (desplazada según altura z)
+      ctx.save();
+      ctx.translate(robot.x + 4 + z * 0.45, robot.y + 5 + z * 0.45);
+      ctx.rotate(robot.angle);
+      ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0.16, 0.45 - z * 0.002)})`;
+      const sr = (robot.radius || 28) * Math.max(0.72, 1 - z * 0.002);
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Cuerpo elevado y escalado en 2.5D
+      ctx.save();
+      ctx.translate(robot.x, robot.y - z * 0.28);
+      ctx.scale(airScale, airScale);
+      ctx.rotate(robot.angle);
+
+      const wheelLColor = (robot.wheelHealthL !== undefined && robot.wheelHealthL < 45) ? '#7f1d1d' : '#0f131a';
+      const wheelRColor = (robot.wheelHealthR !== undefined && robot.wheelHealthR < 45) ? '#7f1d1d' : '#0f131a';
+
+      // ---- A. RUEDAS / ORUGAS SEGÚN CHASIS ----
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.4;
+      if (chassisType === 'tank') {
+        ctx.fillStyle = wheelLColor;
+        ctx.beginPath(); ctx.roundRect(-27, -30, 52, 8, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wheelRColor;
+        ctx.beginPath(); ctx.roundRect(-27, 22, 52, 8, 3); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+        for (let tx = -22; tx <= 20; tx += 7) {
+          ctx.beginPath(); ctx.moveTo(tx, -30); ctx.lineTo(tx, -22); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, 30); ctx.stroke();
+        }
+      } else if (chassisType === 'interceptor' || chassisType === 'viper') {
+        ctx.fillStyle = wheelLColor;
+        ctx.beginPath(); ctx.roundRect(-22, -23, 18, 7, 2.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wheelRColor;
+        ctx.beginPath(); ctx.roundRect(-22, 16, 18, 7, 2.5); ctx.fill(); ctx.stroke();
+      } else if (chassisType === 'brawler') {
+        ctx.fillStyle = wheelLColor;
+        ctx.beginPath(); ctx.roundRect(-20, -29, 17, 9, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4, -29, 17, 9, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wheelRColor;
+        ctx.beginPath(); ctx.roundRect(-20, 20, 17, 9, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4, 20, 17, 9, 3); ctx.fill(); ctx.stroke();
+      } else if (chassisType !== 'hexagon' && chassisType !== 'octagon') {
+        ctx.fillStyle = wheelLColor;
+        ctx.beginPath(); ctx.roundRect(-18, -26, 15, 6.5, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4, -26, 15, 6.5, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wheelRColor;
+        ctx.beginPath(); ctx.roundRect(-18, 19.5, 15, 6.5, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4, 19.5, 15, 6.5, 2); ctx.fill(); ctx.stroke();
+      }
+
+      // ---- B. SILUETA DE LOS 10 CHASIS ----
+      ctx.fillStyle = isKO ? '#334155' : robot.chassisColor;
+      ctx.strokeStyle = '#090b0f';
+      ctx.lineWidth = 2.2;
+
+      if (chassisType === 'tank') {
+        ctx.beginPath();
+        ctx.moveTo(-27, -23); ctx.lineTo(22, -23); ctx.lineTo(31, -14); ctx.lineTo(31, 14);
+        ctx.lineTo(22, 23); ctx.lineTo(-27, 23); ctx.lineTo(-31, 16); ctx.lineTo(-31, -16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(-23, -16, 30, 32);
+      } else if (chassisType === 'interceptor') {
+        ctx.beginPath();
+        ctx.moveTo(-22, -18); ctx.lineTo(10, -19); ctx.lineTo(27, -11); ctx.lineTo(27, 11);
+        ctx.lineTo(10, 19); ctx.lineTo(-22, 18); ctx.lineTo(-25, 10); ctx.lineTo(-25, -10);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (chassisType === 'wedge') {
+        ctx.beginPath();
+        ctx.moveTo(-25, -24); ctx.lineTo(18, -25); ctx.lineTo(32, -17); ctx.lineTo(32, 17);
+        ctx.lineTo(18, 25); ctx.lineTo(-25, 24); ctx.lineTo(-28, 16); ctx.lineTo(-28, -16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Faldón blindado frontal metálico
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(18, -23); ctx.lineTo(32, -16); ctx.lineTo(32, 16); ctx.lineTo(18, 23);
+        ctx.lineTo(22, 14); ctx.lineTo(22, -14); ctx.closePath(); ctx.fill();
+      } else if (chassisType === 'octagon') {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI / 4) + Math.PI / 8;
+          const px = Math.cos(a) * 28;
+          const py = Math.sin(a) * 28;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
+      } else if (chassisType === 'catamaran') {
+        ctx.beginPath();
+        ctx.moveTo(-26, -23); ctx.lineTo(28, -23); ctx.lineTo(30, -11); ctx.lineTo(6, -11);
+        ctx.lineTo(6, 11); ctx.lineTo(30, 11); ctx.lineTo(28, 23); ctx.lineTo(-26, 23);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (chassisType === 'brawler') {
+        ctx.beginPath();
+        ctx.roundRect(-24, -22, 48, 44, 7);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(-16, -14, 30, 28);
+      } else if (chassisType === 'fork') {
+        ctx.beginPath();
+        ctx.moveTo(-25, -19); ctx.lineTo(19, -19); ctx.lineTo(25, -13); ctx.lineTo(25, 13);
+        ctx.lineTo(19, 19); ctx.lineTo(-25, 19); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Dos horquillas delanteras de acero
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(20, -15, 16, 4.5);
+        ctx.fillRect(20, 10.5, 16, 4.5);
+      } else if (chassisType === 'hexagon') {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3;
+          const px = Math.cos(a) * 30;
+          const py = Math.sin(a) * 30;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+      } else if (chassisType === 'viper') {
+        ctx.beginPath();
+        ctx.moveTo(-25, -22); ctx.lineTo(32, 0); ctx.lineTo(-25, 22); ctx.lineTo(-19, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        // Equilibrado
+        ctx.beginPath();
+        ctx.moveTo(-25, -21); ctx.lineTo(18, -22); ctx.lineTo(29, -15); ctx.lineTo(29, 15);
+        ctx.lineTo(18, 22); ctx.lineTo(-25, 21); ctx.lineTo(-28, 14); ctx.lineTo(-28, -14);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.24)';
+        ctx.beginPath(); ctx.roundRect(-21, -15, 25, 30, 4); ctx.fill();
+      }
+
+      // ---- C. DESGASTE VISUAL Y SOBRECALENTAMIENTO ----
+      if (robot.heat > 25 && !isKO) {
+        ctx.fillStyle = `rgba(249, 115, 22, ${Math.min(0.42, (robot.heat - 25) / 160)})`;
+        ctx.beginPath(); ctx.arc(0, 0, (robot.radius || 28) * 0.85, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (robot.scars && robot.scars.length > 0) {
+        for (const s of robot.scars) {
+          ctx.fillStyle = 'rgba(10, 12, 16, 0.62)';
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // LED trasero de equipo
+      const teamColor = robot.team === 1 ? '#3b82f6' : '#ef4444';
+      ctx.fillStyle = isKO ? '#475569' : teamColor;
+      ctx.fillRect(-24, -6, 4, 12);
+
+      // Llama Overdrive
+      if (robot.boostTime > 0 && !isKO) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(-26, -6); ctx.lineTo(-39 - Math.random() * 9, 0); ctx.lineTo(-26, 6);
+        ctx.closePath(); ctx.fill();
+      }
+
+      // ---- D. LAS 9 ARMAS ----
+      const rpmRatio = (robot.rpm || 0) / 100;
+      const wColor = isKO ? '#475569' : robot.weaponColor;
+
+      if (weaponType === 'spinner') {
+        // 1. Spinner Vertical
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(19, -10, 3, 20);
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(12, -7, 19, 14, 3); ctx.clip();
+        ctx.fillStyle = wColor;
+        ctx.fillRect(12, -7, 19, 14);
+        const off = ((robot.spinnerPhase || timeSec * 18) % 6.5);
+        ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 2.2;
+        for (let x = 10 + off; x < 34; x += 6.5) {
+          ctx.beginPath(); ctx.moveTo(x, -8); ctx.lineTo(x, 8); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(12, -7, 19, 14, 3); ctx.stroke();
+
+      } else if (weaponType === 'horizontal') {
+        // 3. Spinner Horizontal+
+        const pivotX = 22;
+        const bladeR = 27;
+        ctx.save();
+        ctx.translate(pivotX, 0);
+        if (!isKO && rpmRatio > 0.35) {
+          ctx.strokeStyle = wColor;
+          ctx.globalAlpha = 0.16 + rpmRatio * 0.25;
+          ctx.lineWidth = 4 + rpmRatio * 3;
+          ctx.beginPath(); ctx.arc(0, 0, bladeR - 1, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.rotate(robot.spinnerPhase || timeSec * 18);
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-bladeR, -4, bladeR * 2, 8, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wColor;
+        ctx.fillRect(bladeR - 8, -6.5, 9, 10);
+        ctx.fillRect(-bladeR - 1, -3.5, 9, 10);
+        ctx.restore();
+
+      } else if (weaponType === 'drum') {
+        // 4. Tambor Rotatorio (Drum)
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(14, -15, 16, 30, 3); ctx.clip();
+        ctx.fillStyle = wColor;
+        ctx.fillRect(14, -15, 16, 30);
+        const off = ((robot.spinnerPhase || timeSec * 24) % 5.5);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        for (let x = 12 + off; x < 34; x += 5.5) {
+          ctx.beginPath(); ctx.moveTo(x, -16); ctx.lineTo(x, 16); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(14, -15, 16, 30, 3); ctx.stroke();
+
+      } else if (weaponType === 'flamethrower') {
+        // 5. Lanzallamas
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(12, -5, 22, 10, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = wColor;
+        ctx.fillRect(28, -6, 6, 12);
+        // Depósito trasero de gas
+        ctx.fillStyle = wColor;
+        ctx.beginPath(); ctx.roundRect(-14, -9, 14, 18, 4); ctx.fill(); ctx.stroke();
+
+      } else if (weaponType === 'hammersaw') {
+        // 6. Hammer Saw (Brazo superior con disco de sierra)
+        const swing = robot.hammerSwing || 0;
+        const armEndX = -12 + swing * 52;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(-4, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(armEndX, 0); ctx.stroke();
+
+        ctx.save();
+        ctx.translate(armEndX, 0);
+        ctx.rotate(timeSec * 28);
+        ctx.fillStyle = wColor; ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        const teeth = 10;
+        for (let i = 0; i < teeth * 2; i++) {
+          const r = i % 2 === 0 ? 13 : 8.5;
+          const a = (i * Math.PI) / teeth;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#090b0f';
+        ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+      } else if (weaponType === 'clamp') {
+        // 7. Pinza Hidráulica
+        const closeAmt = robot.clampAnim || 0; // 0 = abierta, 1 = cerrada
+        const spread = 16 - closeAmt * 9;
+        ctx.strokeStyle = wColor;
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        // Mandíbula izquierda
+        ctx.beginPath();
+        ctx.moveTo(16, -12); ctx.lineTo(31, -spread); ctx.lineTo(38, -spread + 5);
+        ctx.stroke();
+        // Mandíbula derecha
+        ctx.beginPath();
+        ctx.moveTo(16, 12); ctx.lineTo(31, spread); ctx.lineTo(38, spread - 5);
+        ctx.stroke();
+
+      } else if (weaponType === 'fullbody') {
+        // 8. Spinner Horizontal Integral 360°
+        const ringR = (robot.radius || 28) + 6;
+        ctx.save();
+        ctx.rotate(robot.spinnerPhase || timeSec * 16);
+        if (!isKO && rpmRatio > 0.35) {
+          ctx.strokeStyle = wColor;
+          ctx.globalAlpha = 0.22 + rpmRatio * 0.3;
+          ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.strokeStyle = wColor;
+        ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 2); ctx.stroke();
+        // Dientes perimetrales
+        ctx.fillStyle = '#f8fafc';
+        for (let i = 0; i < 6; i++) {
+          const a = i * (Math.PI / 3);
+          ctx.save();
+          ctx.rotate(a);
+          ctx.beginPath();
+          ctx.moveTo(ringR - 2, -4); ctx.lineTo(ringR + 6, 0); ctx.lineTo(ringR - 2, 4);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+      } else if (weaponType === 'flipper') {
+        // 9. Lanzador de Robots (Flipper)
+        const lift = robot.flipperAnim || 0;
+        const ext = 31 + lift * 10;
+        ctx.fillStyle = wColor;
+        ctx.strokeStyle = '#090b0f';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(2, -13); ctx.lineTo(ext, -16 - lift * 3); ctx.lineTo(ext, 16 + lift * 3); ctx.lineTo(2, 13);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Pistón central
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(6, -3, 14 + lift * 8, 6);
+
+      } else {
+        // 2. Martillo Neumático
+        const swing = robot.hammerSwing || 0;
+        const armEndX = -15 + swing * 56;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(-4, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(armEndX, 0); ctx.stroke();
+        ctx.save();
+        ctx.translate(armEndX, 0);
+        ctx.fillStyle = wColor; ctx.strokeStyle = '#090b0f'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(-6, -11, 13, 22, 3); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Barra mini de vida sobre el chasis
+      if (!isKO && robot.showInGameBars && hpRatio < 0.99) {
+        ctx.fillStyle = 'rgba(0,0,0,0.68)';
+        ctx.fillRect(-16, -2.5, 14, 5);
+        ctx.fillStyle = hpRatio > 0.5 ? '#4ade80' : (hpRatio > 0.25 ? '#fbbf24' : '#ef4444');
+        ctx.fillRect(-15, -1.5, 12 * Math.max(0, hpRatio), 3);
+      }
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       4. LOBBY Y VISTAS PREVIAS ANIMADAS
+       ========================================================================= */
+    const lobbyScreen = document.getElementById('lobby-screen');
+    const battleScreen = document.getElementById('battle-screen');
+    const robotsConfigGrid = document.getElementById('robots-config-grid');
+
+    function randomizeRobotConfig(idx) {
+      const cfg = robotConfigs[idx];
+      cfg.chassis = CHASSIS_KEYS[Math.floor(Math.random() * CHASSIS_KEYS.length)];
+      cfg.weapon = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
+      cfg.chassisColor = CHASSIS_SWATCHES[Math.floor(Math.random() * CHASSIS_SWATCHES.length)];
+      cfg.weaponColor = WEAPON_SWATCHES[Math.floor(Math.random() * WEAPON_SWATCHES.length)];
+    }
+
+    function renderLobbyCards() {
+      robotsConfigGrid.innerHTML = '';
+
+      robotConfigs.forEach((cfg, index) => {
+        const ch = CHASSIS_SPECS[cfg.chassis];
+        const wp = WEAPON_SPECS[cfg.weapon];
+        const card = document.createElement('div');
+        card.className = 'robot-config-card';
+
+        const teamBadge = cfg.team === 1
+          ? '<span class="badge badge-team1">Equipo Azul</span>'
+          : '<span class="badge badge-team2">Equipo Rojo</span>';
+
+        const ctrlLabel = cfg.control === 'P1' ? 'WASD + Espacio'
+          : cfg.control === 'P2' ? 'Flechas + Enter'
+          : `IA (${AI_DIFFICULTIES[selectedAILevel].label})`;
+
+        card.innerHTML = `
+          <div class="robot-card-header">
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <h3>${cfg.name}</h3>
+              ${teamBadge}
+            </div>
+            <button type="button" class="btn btn-xs btn-rand-one" data-idx="${index}" title="Aleatorio">🎲</button>
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: -0.35rem;">Control: <strong>${ctrlLabel}</strong> · Masa: <strong>${ch.mass} kg</strong></div>
+
+          <div class="preview-row">
+            <canvas width="122" height="104" data-preview-idx="${index}"></canvas>
+            <div class="mini-stats">
+              <div class="stat-line">
+                <div class="stat-line-top"><span>Blindaje</span><span>${ch.maxHp} HP</span></div>
+                <div class="stat-track"><div class="stat-fill" style="width:${ch.uiStats.armor}%; background:linear-gradient(90deg,#22c55e,#4ade80)"></div></div>
+              </div>
+              <div class="stat-line">
+                <div class="stat-line-top"><span>Velocidad</span><span>${ch.maxSpeed}</span></div>
+                <div class="stat-track"><div class="stat-fill" style="width:${ch.uiStats.speed}%; background:linear-gradient(90deg,#38bdf8,#06b6d4)"></div></div>
+              </div>
+              <div class="stat-line">
+                <div class="stat-line-top"><span>Agilidad Giro</span><span>${ch.uiStats.turn}%</span></div>
+                <div class="stat-track"><div class="stat-fill" style="width:${ch.uiStats.turn}%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label"><span>Chasis (10)</span><span>${ch.maxHp} HP · ${ch.mass}kg</span></div>
+            <select class="tech-select select-chassis" data-idx="${index}">
+              ${CHASSIS_KEYS.map(k => {
+                const s = CHASSIS_SPECS[k];
+                return `<option value="${k}" ${cfg.chassis === k ? 'selected' : ''}>${s.name} (${s.maxHp} HP · ${s.mass}kg)</option>`;
+              }).join('')}
+            </select>
+            <div class="spec-hint">${ch.trait}</div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label"><span>Arma (9)</span><span>${wp.shortName}</span></div>
+            <select class="tech-select select-weapon" data-idx="${index}">
+              ${WEAPON_KEYS.map(k => {
+                const w = WEAPON_SPECS[k];
+                return `<option value="${k}" ${cfg.weapon === k ? 'selected' : ''}>${w.name}</option>`;
+              }).join('')}
+            </select>
+            <div class="spec-hint" style="border-left-color:#38bdf8;">${wp.desc}</div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label"><span>Color Chasis</span><span style="font-family:monospace;">${cfg.chassisColor.toUpperCase()}</span></div>
+            <div class="swatches-row" data-type="chassisColor" data-idx="${index}">
+              ${CHASSIS_SWATCHES.map(c => `<button type="button" class="swatch ${cfg.chassisColor.toLowerCase() === c ? 'selected' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}
+              <label class="color-picker-wrap"><input type="color" value="${cfg.chassisColor}" data-type="chassisColor" data-idx="${index}"></label>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label"><span>Color Arma</span><span style="font-family:monospace;">${cfg.weaponColor.toUpperCase()}</span></div>
+            <div class="swatches-row" data-type="weaponColor" data-idx="${index}">
+              ${WEAPON_SWATCHES.map(c => `<button type="button" class="swatch ${cfg.weaponColor.toLowerCase() === c ? 'selected' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}
+              <label class="color-picker-wrap"><input type="color" value="${cfg.weaponColor}" data-type="weaponColor" data-idx="${index}"></label>
+            </div>
+          </div>
+        `;
+
+        robotsConfigGrid.appendChild(card);
+      });
+
+      robotsConfigGrid.querySelectorAll('.select-chassis').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          robotConfigs[Number(sel.dataset.idx)].chassis = e.target.value;
+          renderLobbyCards();
+        });
+      });
+
+      robotsConfigGrid.querySelectorAll('.select-weapon').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          robotConfigs[Number(sel.dataset.idx)].weapon = e.target.value;
+          renderLobbyCards();
+        });
+      });
+
+      robotsConfigGrid.querySelectorAll('.btn-rand-one').forEach(btn => {
+        btn.addEventListener('click', () => {
+          randomizeRobotConfig(Number(btn.dataset.idx));
+          renderLobbyCards();
+        });
+      });
+
+      robotsConfigGrid.querySelectorAll('.swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.swatches-row');
+          robotConfigs[Number(row.dataset.idx)][row.dataset.type] = btn.dataset.color;
+          renderLobbyCards();
+        });
+      });
+
+      robotsConfigGrid.querySelectorAll('input[type="color"]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          robotConfigs[Number(inp.dataset.idx)][inp.dataset.type] = e.target.value;
+          const span = inp.closest('.option-group').querySelector('.option-label span:last-child');
+          if (span) span.textContent = e.target.value.toUpperCase();
+        });
+      });
+    }
+
+    function animateLobbyPreviews(ts) {
+      if (lobbyScreen.classList.contains('hidden')) return;
+      const t = ts * 0.001;
+      const canvases = robotsConfigGrid.querySelectorAll('canvas[data-preview-idx]');
+      canvases.forEach(canvas => {
+        const idx = Number(canvas.dataset.previewIdx);
+        const cfg = robotConfigs[idx];
+        if (!cfg) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += 16) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += 16) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        const cycle = (t * 0.75 + idx * 0.35) % 1;
+        const animPulse = cycle < 0.2 ? Math.sin((cycle / 0.2) * Math.PI) : 0;
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.scale(1.12, 1.12);
+        drawRobotShape(ctx, {
+          x: 0, y: 0, z: 0,
+          angle: Math.sin(t * 0.65 + idx) * 0.28 - 0.12,
+          chassis: cfg.chassis,
+          weapon: cfg.weapon,
+          chassisColor: cfg.chassisColor,
+          weaponColor: cfg.weaponColor,
+          radius: CHASSIS_SPECS[cfg.chassis].radius,
+          team: cfg.team,
+          rpm: 88,
+          spinnerPhase: t * (cfg.weapon === 'drum' ? 32 : 20),
+          hammerSwing: animPulse,
+          clampAnim: animPulse,
+          flipperAnim: animPulse,
+          alive: true,
+          boostTime: 0,
+          heat: 0,
+          showInGameBars: false
+        }, t);
+        ctx.restore();
+      });
+
+      requestAnimationFrame(animateLobbyPreviews);
+    }
+
+    document.getElementById('btn-randomize-all').addEventListener('click', () => {
+      robotConfigs.forEach((_, idx) => randomizeRobotConfig(idx));
+      renderLobbyCards();
+    });
+
+    document.querySelectorAll('.ai-lvl').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ai-lvl').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAILevel = btn.dataset.ai;
+        renderLobbyCards();
+      });
+    });
+
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedDuration = Number(btn.dataset.sec);
+      });
+    });
+
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        currentMode = card.dataset.mode;
+        robotConfigs = JSON.parse(JSON.stringify(MODE_TEMPLATES[currentMode].robots));
+        renderLobbyCards();
+      });
+    });
+
+    /* =========================================================================
+       5. MOTOR DE FÍSICAS 2.5D, ARMAS ESPECIALES E IA TÁCTICA
+       ========================================================================= */
+    const arenaCanvas = document.getElementById('arena-canvas');
+    const arenaCtx = arenaCanvas.getContext('2d');
+    const arenaWrapper = document.getElementById('arena-wrapper');
+
+    const marksCanvas = document.createElement('canvas');
+    marksCanvas.width = ARENA_SIZE;
+    marksCanvas.height = ARENA_SIZE;
+    const marksCtx = marksCanvas.getContext('2d');
+
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && !battleScreen.classList.contains('hidden')) {
+        e.preventDefault();
+      }
+      if ((e.code === 'Escape' || e.code === 'KeyP') && !battleScreen.classList.contains('hidden') && !battleState.gameOver) {
+        togglePause();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    let battleState = {
+      running: false, paused: false, gameOver: false,
+      timeRemaining: 60, robots: [], particles: [], debris: [],
+      shockwaves: [], floatingTexts: [],
+      shakeTime: 0, shakeIntensity: 0, lastFrameTime: 0, markFadeTimer: 0
+    };
+
+    function resizeArenaCanvas() {
+      if (battleScreen.classList.contains('hidden')) return;
+      const rect = arenaWrapper.getBoundingClientRect();
+      const size = Math.max(260, Math.floor(Math.min(rect.width, rect.height) - 6));
+      arenaCanvas.style.width = `${size}px`;
+      arenaCanvas.style.height = `${size}px`;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      arenaCanvas.width = Math.floor(size * dpr);
+      arenaCanvas.height = Math.floor(size * dpr);
+    }
+    window.addEventListener('resize', resizeArenaCanvas);
+
+    function getSpawnTransform(index, total, team) {
+      if (total === 2) {
+        return team === 1
+          ? { x: 170, y: ARENA_SIZE / 2, angle: 0 }
+          : { x: ARENA_SIZE - 170, y: ARENA_SIZE / 2, angle: Math.PI };
+      }
+      const teamIndex = index % 2;
+      return team === 1
+        ? { x: 165, y: teamIndex === 0 ? 245 : ARENA_SIZE - 245, angle: 0 }
+        : { x: ARENA_SIZE - 165, y: teamIndex === 0 ? 245 : ARENA_SIZE - 245, angle: Math.PI };
+    }
+
+    function createBattleRobots() {
+      const total = robotConfigs.length;
+      return robotConfigs.map((cfg, idx) => {
+        const spec = CHASSIS_SPECS[cfg.chassis];
+        const wSpec = WEAPON_SPECS[cfg.weapon];
+        const spawn = getSpawnTransform(idx, total, cfg.team);
+        return {
+          ...cfg,
+          spec, wSpec,
+          x: spawn.x, y: spawn.y, z: 0,
+          vx: 0, vy: 0, vz: 0,
+          angle: spawn.angle, angularVel: 0,
+          mass: spec.mass, inertia: spec.inertia, radius: spec.radius,
+          hp: spec.maxHp, maxHp: spec.maxHp,
+          // Subsistemas
+          wheelHealthL: 100, wheelHealthR: 100, weaponHealth: 100, heat: 0,
+          // Spinners
+          rpm: wSpec.isSpin ? 24 : 0, spinnerPhase: 0, boostEnergy: 100, boostTime: 0,
+          // Martillo / Hammer Saw
+          weaponCharge: 100, hammerState: 'idle', hammerSwing: 0, hammerHitDone: false, sawTimer: 0,
+          // Lanzallamas
+          fuel: 100,
+          // Pinza
+          clampAnim: 0, clampEnergy: 100, grabTarget: null, grabTimer: 0, grabbedBy: null,
+          // Lanzador (Flipper)
+          flipperAnim: 0, flipperCharge: 100,
+          // Combate y estadísticas
+          hitCooldown: 0, alive: true, showInGameBars: true,
+          damageDealt: 0, flipsOrGrabs: 0, scars: [],
+          // IA
+          aiThinkTimer: Math.random() * 0.1,
+          aiCachedInput: { throttle: 0, turn: 0, action: false },
+          aiStuckTimer: 0, aiReverseTimer: 0,
+          aiFlankSign: Math.random() < 0.5 ? 1 : -1, aiJitter: 0
+        };
+      });
+    }
+
+    /* ---------------- HUD DE COMBATE ---------------- */
+    function buildBattleHUD() {
+      const col1 = document.getElementById('hud-team-1');
+      const col2 = document.getElementById('hud-team-2');
+      col1.innerHTML = '';
+      col2.innerHTML = '';
+
+      battleState.robots.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'hud-robot-card';
+        card.id = `hud-card-${r.id}`;
+        card.style.borderLeftColor = r.team === 1 ? 'var(--team-1)' : 'var(--team-2)';
+
+        const ctrlTag = r.control === 'AI' ? `IA ${AI_DIFFICULTIES[selectedAILevel].label}` : r.control;
+
+        card.innerHTML = `
+          <div class="hud-card-top">
+            <div class="hud-robot-name">
+              <span class="color-dot" style="background:${r.chassisColor};"></span>
+              <span>${r.name}</span>
+            </div>
+            <span class="badge ${r.team === 1 ? 'badge-team1' : 'badge-team2'}">${ctrlTag}</span>
+          </div>
+          <div class="hud-sub-spec">${r.spec.shortName} (${r.mass}kg) · ${r.wSpec.shortName}</div>
+          <div class="hud-alerts" id="hud-alerts-${r.id}"></div>
+
+          <div class="bar-wrap">
+            <div class="bar-meta"><span>INTEGRIDAD</span><span id="hud-hp-txt-${r.id}">100%</span></div>
+            <div class="bar-track"><div class="bar-fill-hp" id="hud-hp-bar-${r.id}" style="width:100%"></div></div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-meta"><span>${r.wSpec.barLabel}</span><span id="hud-wp-txt-${r.id}">100%</span></div>
+            <div class="bar-track"><div class="bar-fill-weapon" id="hud-wp-bar-${r.id}" style="width:100%"></div></div>
+          </div>
+
+          <div class="subsystems-row">
+            <div class="sub-box">
+              <div class="sub-box-top"><span>⚙ Tracción</span><span id="hud-whl-txt-${r.id}">100%</span></div>
+              <div class="sub-track"><div class="sub-fill" id="hud-whl-bar-${r.id}" style="width:100%; background:#38bdf8;"></div></div>
+            </div>
+            <div class="sub-box">
+              <div class="sub-box-top"><span>🔧 Arma</span><span id="hud-wph-txt-${r.id}">100%</span></div>
+              <div class="sub-track"><div class="sub-fill" id="hud-wph-bar-${r.id}" style="width:100%; background:#a78bfa;"></div></div>
+            </div>
+          </div>
+        `;
+
+        if (r.team === 1) col1.appendChild(card);
+        else col2.appendChild(card);
+      });
+    }
+
+    function updateBattleHUD() {
+      const mins = Math.floor(Math.max(0, battleState.timeRemaining) / 60);
+      const secs = Math.floor(Math.max(0, battleState.timeRemaining) % 60);
+      document.getElementById('battle-timer').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      battleState.robots.forEach(r => {
+        const card = document.getElementById(`hud-card-${r.id}`);
+        if (!card) return;
+
+        const hpPct = Math.max(0, Math.round((r.hp / r.maxHp) * 100));
+        const hpBar = document.getElementById(`hud-hp-bar-${r.id}`);
+        hpBar.style.width = `${hpPct}%`;
+        document.getElementById(`hud-hp-txt-${r.id}`).textContent = r.alive ? `${hpPct}%` : 'K.O.';
+        if (hpPct > 55) hpBar.style.background = 'linear-gradient(90deg, #22c55e, #4ade80)';
+        else if (hpPct > 25) hpBar.style.background = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+        else hpBar.style.background = 'linear-gradient(90deg, #dc2626, #f87171)';
+
+        const wpBar = document.getElementById(`hud-wp-bar-${r.id}`);
+        const wpTxt = document.getElementById(`hud-wp-txt-${r.id}`);
+
+        if (r.wSpec.isSpin) {
+          const val = Math.round(r.rpm);
+          wpBar.style.width = `${val}%`;
+          wpBar.style.background = r.boostTime > 0 ? 'linear-gradient(90deg, #06b6d4, #38bdf8)' : 'linear-gradient(90deg, #f59e0b, #fde047)';
+          wpTxt.textContent = r.boostTime > 0 ? 'OVERDRIVE' : `${val}%`;
+        } else if (r.weapon === 'flamethrower') {
+          const val = Math.round(r.fuel);
+          wpBar.style.width = `${val}%`;
+          wpBar.style.background = 'linear-gradient(90deg, #ea580c, #fb923c)';
+          wpTxt.textContent = `${val}%`;
+        } else if (r.weapon === 'clamp') {
+          const val = Math.round(r.clampEnergy);
+          wpBar.style.width = `${val}%`;
+          wpBar.style.background = r.grabTarget ? 'linear-gradient(90deg, #a855f7, #e879f9)' : 'linear-gradient(90deg, #38bdf8, #818cf8)';
+          wpTxt.textContent = r.grabTarget ? 'SUJETANDO' : `${val}%`;
+        } else if (r.weapon === 'flipper') {
+          const val = Math.round(r.flipperCharge);
+          wpBar.style.width = `${val}%`;
+          wpBar.style.background = val >= 99 ? 'linear-gradient(90deg, #22c55e, #4ade80)' : 'linear-gradient(90deg, #475569, #94a3b8)';
+          wpTxt.textContent = val >= 99 ? 'LISTO' : `${val}%`;
+        } else {
+          const val = Math.round(r.weaponCharge);
+          wpBar.style.width = `${val}%`;
+          wpBar.style.background = val >= 99 ? 'linear-gradient(90deg, #38bdf8, #818cf8)' : 'linear-gradient(90deg, #475569, #94a3b8)';
+          wpTxt.textContent = val >= 99 ? 'LISTO' : `${val}%`;
+        }
+
+        const wheelAvg = Math.round((r.wheelHealthL + r.wheelHealthR) * 0.5);
+        document.getElementById(`hud-whl-bar-${r.id}`).style.width = `${wheelAvg}%`;
+        document.getElementById(`hud-whl-txt-${r.id}`).textContent = `${wheelAvg}%`;
+
+        const wph = Math.round(r.weaponHealth);
+        document.getElementById(`hud-wph-bar-${r.id}`).style.width = `${wph}%`;
+        document.getElementById(`hud-wph-txt-${r.id}`).textContent = `${wph}%`;
+
+        // Alertas de estado (Sobrecalentado, Atrapado, En el aire)
+        const alertsEl = document.getElementById(`hud-alerts-${r.id}`);
+        let alertsHtml = '';
+        if (r.alive && r.heat >= 50) alertsHtml += '<span class="badge badge-warn">🔥 SOBRECALENTADO</span>';
+        if (r.alive && r.grabbedBy) alertsHtml += '<span class="badge badge-grab">🗜 ATRAPADO</span>';
+        if (r.alive && r.z > 8) alertsHtml += '<span class="badge badge-ctrl">🚀 EN EL AIRE</span>';
+        alertsEl.innerHTML = alertsHtml;
+
+        if (!r.alive) card.classList.add('ko');
+      });
+    }
+
+    /* ---------------- EFECTOS VISUALES ---------------- */
+    function spawnSparks(x, y, count, color = '#fde047', speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (80 + Math.random() * 260) * speedScale;
+        battleState.particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          life: 0.2 + Math.random() * 0.34, maxLife: 0.54,
+          size: 1.6 + Math.random() * 2.3, color: Math.random() < 0.3 ? '#ffffff' : color, type: 'spark'
+        });
+      }
+      marksCtx.save();
+      marksCtx.fillStyle = 'rgba(12, 15, 22, 0.3)';
+      marksCtx.beginPath(); marksCtx.arc(x, y, 4 + Math.random() * 5, 0, Math.PI * 2); marksCtx.fill();
+      marksCtx.restore();
+    }
+
+    function spawnFlameParticle(x, y, angle) {
+      const spread = (Math.random() - 0.5) * 0.48;
+      const spd = 230 + Math.random() * 140;
+      battleState.particles.push({
+        x, y,
+        vx: Math.cos(angle + spread) * spd,
+        vy: Math.sin(angle + spread) * spd,
+        life: 0.24 + Math.random() * 0.16,
+        maxLife: 0.4,
+        size: 6 + Math.random() * 7,
+        color: Math.random() < 0.4 ? '#fde047' : (Math.random() < 0.7 ? '#f97316' : '#ef4444'),
+        type: 'flame'
+      });
+      if (Math.random() < 0.18) {
+        marksCtx.fillStyle = 'rgba(20, 12, 8, 0.16)';
+        marksCtx.beginPath();
+        marksCtx.arc(x + Math.cos(angle) * (40 + Math.random() * 75), y + Math.sin(angle) * (40 + Math.random() * 75), 9, 0, Math.PI * 2);
+        marksCtx.fill();
+      }
+    }
+
+    function spawnDebris(x, y, color, count = 3) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 140;
+        battleState.debris.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          angle: Math.random() * Math.PI * 2, vAng: (Math.random() - 0.5) * 14,
+          w: 3 + Math.random() * 4, h: 2 + Math.random() * 3,
+          color: Math.random() < 0.5 ? color : '#94a3b8', life: 6 + Math.random() * 5
+        });
+      }
+    }
+
+    function spawnSmoke(x, y, count = 1) {
+      for (let i = 0; i < count; i++) {
+        battleState.particles.push({
+          x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 32, vy: (Math.random() - 0.5) * 32,
+          life: 0.45 + Math.random() * 0.45, maxLife: 0.9,
+          size: 5 + Math.random() * 7, color: '#64748b', type: 'smoke'
+        });
+      }
+    }
+
+    function spawnShockwave(x, y, color = '#38bdf8', maxR = 56) {
+      battleState.shockwaves.push({ x, y, r: 8, maxR, color, life: 0.28, maxLife: 0.28 });
+    }
+
+    function spawnFloatingText(x, y, text, color = '#fde047') {
+      battleState.floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+    }
+
+    function triggerShake(intensity, duration = 0.2) {
+      battleState.shakeIntensity = Math.max(battleState.shakeIntensity, intensity);
+      battleState.shakeTime = Math.max(battleState.shakeTime, duration);
+    }
+
+    /* ---------------- CONTROLES E IA TÁCTICA ---------------- */
+    function getRobotInput(robot, dt) {
+      let throttle = 0, turn = 0, action = false;
+      if (robot.control === 'P1') {
+        if (keys['KeyW']) throttle += 1;
+        if (keys['KeyS']) throttle -= 0.72;
+        if (keys['KeyA']) turn -= 1;
+        if (keys['KeyD']) turn += 1;
+        if (keys['Space']) action = true;
+      } else if (robot.control === 'P2') {
+        if (keys['ArrowUp']) throttle += 1;
+        if (keys['ArrowDown']) throttle -= 0.72;
+        if (keys['ArrowLeft']) turn -= 1;
+        if (keys['ArrowRight']) turn += 1;
+        if (keys['Enter']) action = true;
+      } else if (robot.control === 'AI') {
+        robot.aiThinkTimer -= dt;
+        if (robot.aiThinkTimer <= 0) {
+          const diffCfg = AI_DIFFICULTIES[selectedAILevel];
+          robot.aiThinkTimer = diffCfg.reactionInterval;
+          robot.aiJitter = (Math.random() - 0.5) * 2 * diffCfg.aimNoise;
+          robot.aiCachedInput = computeAIInput(robot, diffCfg);
+        }
+        return robot.aiCachedInput;
+      }
+      return { throttle, turn, action };
+    }
+
+    function computeAIInput(robot, diff) {
+      // Si tiene a un rival atrapado con la Pinza, llevarlo directo al muro más cercano
+      if (robot.weapon === 'clamp' && robot.grabTarget && diff.wallSlamSmart) {
+        const dLeft = robot.x, dRight = ARENA_SIZE - robot.x, dTop = robot.y, dBottom = ARENA_SIZE - robot.y;
+        const minD = Math.min(dLeft, dRight, dTop, dBottom);
+        let wx = robot.x, wy = robot.y;
+        if (minD === dLeft) wx = WALL_THICKNESS;
+        else if (minD === dRight) wx = ARENA_SIZE - WALL_THICKNESS;
+        else if (minD === dTop) wy = WALL_THICKNESS;
+        else wy = ARENA_SIZE - WALL_THICKNESS;
+
+        const ang = Math.atan2(wy - robot.y, wx - robot.x);
+        const aDiff = normalizeAngle(ang - robot.angle);
+        return { throttle: 1.0, turn: Math.max(-1, Math.min(1, aDiff * diff.turnGain)), action: true };
+      }
+
+      let target = null, bestScore = Infinity;
+      for (const other of battleState.robots) {
+        if (other.alive && other.team !== robot.team) {
+          const d = Math.hypot(other.x - robot.x, other.y - robot.y);
+          const hpPenalty = (selectedAILevel === 'champion') ? (other.hp / other.maxHp) * 140 : 0;
+          if (d + hpPenalty < bestScore) { bestScore = d + hpPenalty; target = other; }
+        }
+      }
+      if (!target) return { throttle: 0, turn: 0, action: false };
+
+      const dist = Math.hypot(target.x - robot.x, target.y - robot.y);
+      const margin = WALL_THICKNESS + 52;
+      const nearWall = robot.x < margin || robot.x > ARENA_SIZE - margin || robot.y < margin || robot.y > ARENA_SIZE - margin;
+      const speed = Math.hypot(robot.vx, robot.vy);
+
+      if (nearWall && speed < 48) {
+        robot.aiStuckTimer += diff.reactionInterval;
+        if (robot.aiStuckTimer > 0.35) { robot.aiReverseTimer = 0.45; robot.aiStuckTimer = 0; }
+      } else {
+        robot.aiStuckTimer = Math.max(0, robot.aiStuckTimer - diff.reactionInterval);
+      }
+
+      if (robot.aiReverseTimer > 0) {
+        robot.aiReverseTimer -= diff.reactionInterval;
+        const angC = Math.atan2(ARENA_SIZE / 2 - robot.y, ARENA_SIZE / 2 - robot.x);
+        return { throttle: -0.85, turn: Math.sign(normalizeAngle(angC - robot.angle)) || 1, action: false };
+      }
+
+      let aimX = target.x + target.vx * diff.leadFactor;
+      let aimY = target.y + target.vy * diff.leadFactor;
+
+      if (diff.flankDistance > 0 && dist > 105 && dist < 340 && robot.weapon !== 'fullbody') {
+        let sideSign = robot.aiFlankSign;
+        if (selectedAILevel === 'champion' && Math.abs(target.wheelHealthL - target.wheelHealthR) > 8) {
+          sideSign = target.wheelHealthL < target.wheelHealthR ? -1 : 1;
+        }
+        const perp = Math.atan2(target.y - robot.y, target.x - robot.x) + (Math.PI / 2) * sideSign;
+        aimX += Math.cos(perp) * diff.flankDistance;
+        aimY += Math.sin(perp) * diff.flankDistance;
+      }
+
+      // Retirada táctica para cargar RPM en spinners
+      if (diff.retreatToSpin && robot.wSpec.isSpin && robot.rpm < 36 && dist < 145) {
+        const away = Math.atan2(robot.y - target.y, robot.x - target.x);
+        return { throttle: 0.92, turn: Math.max(-1, Math.min(1, normalizeAngle(away - robot.angle) * diff.turnGain)), action: false };
+      }
+
+      const desiredAngle = Math.atan2(aimY - robot.y, aimX - robot.x) + robot.aiJitter;
+      const angleDiff = normalizeAngle(desiredAngle - robot.angle);
+      const turn = Math.max(-1, Math.min(1, angleDiff * diff.turnGain));
+      let throttle = Math.abs(angleDiff) > 1.1 ? 0.25 : diff.throttleMax;
+
+      // Distancia óptima para Lanzallamas
+      if (robot.weapon === 'flamethrower' && dist < 95 && Math.abs(angleDiff) < 0.45) {
+        throttle = 0.15;
+      }
+
+      let action = false;
+      if (diff.useSpecial && Math.random() <= diff.specialChance) {
+        if (robot.weapon === 'flamethrower') {
+          if (dist < 165 && Math.abs(angleDiff) < 0.45 && robot.fuel > 12) action = true;
+        } else if (robot.weapon === 'flipper') {
+          if (dist < robot.radius + target.radius + 32 + robot.spec.reachBonus && Math.abs(angleDiff) < 0.45 && robot.flipperCharge >= 99) action = true;
+        } else if (robot.weapon === 'hammer' || robot.weapon === 'hammersaw') {
+          if (dist < robot.radius + target.radius + 36 + robot.spec.reachBonus && Math.abs(angleDiff) < 0.45 && robot.weaponCharge >= 99) action = true;
+        } else if (robot.weapon === 'clamp') {
+          if (robot.grabTarget || (dist < robot.radius + target.radius + 26 + robot.spec.reachBonus && Math.abs(angleDiff) < 0.45 && robot.clampEnergy > 25)) action = true;
+        } else if (robot.wSpec.isSpin) {
+          if (Math.abs(angleDiff) < 0.3 && dist < 270 && dist > 75 && robot.rpm > 65 && robot.boostEnergy >= 99) action = true;
+        }
+      }
+
+      return { throttle, turn, action };
+    }
+
+    function normalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    /* ---------------- ACTUALIZACIÓN PRINCIPAL DE FÍSICAS ---------------- */
+    function updateBattle(dt) {
+      battleState.timeRemaining -= dt;
+      if (battleState.timeRemaining <= 0) {
+        battleState.timeRemaining = 0;
+        endBattleByTime();
+        return;
+      }
+
+      battleState.markFadeTimer += dt;
+      if (battleState.markFadeTimer > 0.45) {
+        battleState.markFadeTimer = 0;
+        marksCtx.save();
+        marksCtx.globalCompositeOperation = 'destination-out';
+        marksCtx.fillStyle = 'rgba(0, 0, 0, 0.018)';
+        marksCtx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+        marksCtx.restore();
+      }
+
+      if (battleState.shakeTime > 0) {
+        battleState.shakeTime -= dt;
+        if (battleState.shakeTime <= 0) battleState.shakeIntensity = 0;
+      }
+
+      let maxActiveRpm = 0;
+
+      for (const r of battleState.robots) {
+        if (r.hitCooldown > 0) r.hitCooldown -= dt;
+        r.heat = Math.max(0, r.heat - 11 * dt);
+
+        // ---- FÍSICA VERTICAL 2.5D (z, vz) ----
+        if (r.z > 0 || r.vz !== 0) {
+          r.vz -= GRAVITY * dt;
+          r.z += r.vz * dt;
+          if (r.z <= 0) {
+            r.z = 0;
+            if (r.vz < -165) {
+              const fallDmg = Math.round(Math.min(34, (Math.abs(r.vz) - 140) * 0.065 * (r.mass / 110)));
+              if (fallDmg > 2 && r.alive) {
+                applyDirectDamage(r, fallDmg, r.x, r.y);
+                spawnFloatingText(r.x, r.y - 16, `¡CAÍDA! -${fallDmg}`, '#fb923c');
+              }
+              spawnShockwave(r.x, r.y, '#94a3b8', 48);
+              spawnSparks(r.x, r.y, 14, '#cbd5e1', 0.8);
+              triggerShake(6.5, 0.18);
+              sound.playWallHit(0.85);
+            }
+            r.vz = 0;
+          }
+        }
+
+        if (!r.alive) {
+          if (r.grabTarget) { r.grabTarget.grabbedBy = null; r.grabTarget = null; }
+          r.vx *= Math.pow(0.1, dt);
+          r.vy *= Math.pow(0.1, dt);
+          r.angularVel *= Math.pow(0.12, dt);
+          r.x += r.vx * dt; r.y += r.vy * dt; r.angle += r.angularVel * dt;
+          r.rpm = Math.max(0, r.rpm - 45 * dt);
+          if (Math.random() < 0.14) spawnSmoke(r.x, r.y, 1);
+          continue;
+        }
+
+        const input = getRobotInput(r, dt);
+        const spec = r.spec;
+        const heatPenalty = r.heat >= 50 ? 0.72 : 1.0;
+
+        // Tracción por subsistemas
+        const wheelAvg = (r.wheelHealthL + r.wheelHealthR) / 200;
+        const tractionFactor = (0.42 + 0.58 * wheelAvg) * heatPenalty;
+        const wheelImbalance = (r.wheelHealthL - r.wheelHealthR) / 100;
+
+        // ---- ACTUALIZACIÓN DE CADA ARMA ----
+        updateRobotWeapon(r, input, dt, heatPenalty);
+        if (r.wSpec.isSpin) maxActiveRpm = Math.max(maxActiveRpm, r.rpm / 100);
+
+        // ---- MOVIMIENTO EN SUELO VS EN EL AIRE VS ATRAPADO ----
+        const fx = Math.cos(r.angle);
+        const fy = Math.sin(r.angle);
+        const rx = -fy;
+        const ry = fx;
+
+        if (r.z > 2) {
+          // En el aire: sin tracción, gira descontrolado
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+          r.angle += r.angularVel * dt;
+        } else if (r.grabbedBy && r.grabbedBy.alive) {
+          // Sujetado por una Pinza Hidráulica
+          const g = r.grabbedBy;
+          const gfx = Math.cos(g.angle), gfy = Math.sin(g.angle);
+          const holdDist = g.radius + r.radius + 4;
+          r.x = g.x + gfx * holdDist;
+          r.y = g.y + gfy * holdDist;
+          r.vx = g.vx; r.vy = g.vy;
+          r.angle += input.turn * 1.4 * dt;
+        } else {
+          // En el suelo: conducción con giro rápido y ágil
+          const boostMult = r.boostTime > 0 ? 1.42 : 1.0;
+          const carryPenalty = r.grabTarget ? 0.78 : 1.0;
+          const driveForce = input.throttle * spec.engineForce * tractionFactor * boostMult * carryPenalty;
+
+          r.vx += (fx * driveForce / r.mass) * dt;
+          r.vy += (fy * driveForce / r.mass) * dt;
+
+          const gyroResist = (r.weapon === 'spinner' || r.weapon === 'drum') ? (1 - (r.rpm / 100) * 0.1) : 1.0;
+          const driftTorque = input.throttle * wheelImbalance * spec.turnTorque * 0.13;
+          const totalTorque = (input.turn * spec.turnTorque * (0.68 + 0.32 * tractionFactor) * gyroResist * carryPenalty) + driftTorque;
+
+          r.angularVel += (totalTorque / r.inertia) * dt;
+          r.angularVel *= Math.exp(-spec.angularDamping * dt);
+          r.angle += r.angularVel * dt;
+
+          const vForward = r.vx * fx + r.vy * fy;
+          const vLateral = r.vx * rx + r.vy * ry;
+          const newForward = vForward * Math.exp(-2.0 * dt);
+          const newLateral = vLateral * Math.exp(-spec.lateralGrip * tractionFactor * dt);
+
+          r.vx = fx * newForward + rx * newLateral;
+          r.vy = fy * newForward + ry * newLateral;
+
+          const maxSpd = spec.maxSpeed * boostMult * (0.68 + 0.32 * tractionFactor) * carryPenalty;
+          const spd = Math.hypot(r.vx, r.vy);
+          if (spd > maxSpd) {
+            r.vx = (r.vx / spd) * maxSpd;
+            r.vy = (r.vy / spd) * maxSpd;
+          }
+
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+
+          if (Math.abs(vLateral) > 50 || r.boostTime > 0) {
+            marksCtx.fillStyle = 'rgba(10, 12, 16, 0.2)';
+            const wOff = r.radius * 0.78;
+            marksCtx.fillRect(r.x - fx * 10 + rx * wOff - 2, r.y - fy * 10 + ry * wOff - 2, 4, 4);
+            marksCtx.fillRect(r.x - fx * 10 - rx * wOff - 2, r.y - fy * 10 - ry * wOff - 2, 4, 4);
+          }
+        }
+
+        // Humo por daño o sobrecalentamiento
+        const hpRatio = r.hp / r.maxHp;
+        if ((hpRatio < 0.45 || r.heat > 55) && Math.random() < 0.16) {
+          spawnSmoke(r.x, r.y, 1);
+        }
+
+        // Colisión con muros (con daño por estrellar contra la pared)
+        const minB = WALL_THICKNESS + r.radius;
+        const maxB = ARENA_SIZE - WALL_THICKNESS - r.radius;
+        let wallImpactSpeed = 0;
+
+        if (r.x < minB) { r.x = minB; wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(r.vx)); r.vx = Math.abs(r.vx) * 0.54; }
+        else if (r.x > maxB) { r.x = maxB; wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(r.vx)); r.vx = -Math.abs(r.vx) * 0.54; }
+
+        if (r.y < minB) { r.y = minB; wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(r.vy)); r.vy = Math.abs(r.vy) * 0.54; }
+        else if (r.y > maxB) { r.y = maxB; wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(r.vy)); r.vy = -Math.abs(r.vy) * 0.54; }
+
+        if (wallImpactSpeed > 105) {
+          sound.playWallHit(Math.min(1, wallImpactSpeed / 260));
+          spawnSparks(r.x, r.y, 8, '#94a3b8', 0.65);
+          // Daño extra por estrellar contra el muro a alta velocidad o atrapado
+          if (wallImpactSpeed > 185 || r.grabbedBy) {
+            const wallDmg = Math.round(Math.min(18, (wallImpactSpeed - 120) * 0.065) + (r.grabbedBy ? 6 : 0));
+            if (wallDmg > 2) {
+              applyDirectDamage(r, wallDmg, r.x, r.y);
+              spawnFloatingText(r.x, r.y - 14, `¡MURO! -${wallDmg}`, '#f87171');
+              triggerShake(6, 0.15);
+            }
+          }
+        }
+      }
+
+      sound.updateSpinnerHum(maxActiveRpm, true);
+
+      // Colisiones entre robots
+      for (let i = 0; i < battleState.robots.length; i++) {
+        for (let j = i + 1; j < battleState.robots.length; j++) {
+          resolveRobotCollision(battleState.robots[i], battleState.robots[j]);
+        }
+      }
+
+      // Actualizar partículas, metralla, ondas y textos
+      for (let i = battleState.particles.length - 1; i >= 0; i--) {
+        const p = battleState.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { battleState.particles.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.type === 'spark') { p.vx *= Math.pow(0.18, dt); p.vy *= Math.pow(0.18, dt); }
+        else if (p.type === 'flame') { p.vx *= Math.pow(0.45, dt); p.vy *= Math.pow(0.45, dt); p.size += 12 * dt; }
+        else { p.size += 10 * dt; }
+      }
+
+      for (let i = battleState.debris.length - 1; i >= 0; i--) {
+        const d = battleState.debris[i];
+        d.life -= dt;
+        if (d.life <= 0) { battleState.debris.splice(i, 1); continue; }
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.vx *= Math.pow(0.12, dt); d.vy *= Math.pow(0.12, dt);
+        d.angle += d.vAng * dt; d.vAng *= Math.pow(0.15, dt);
+      }
+
+      for (let i = battleState.shockwaves.length - 1; i >= 0; i--) {
+        const sw = battleState.shockwaves[i];
+        sw.life -= dt;
+        if (sw.life <= 0) { battleState.shockwaves.splice(i, 1); continue; }
+        sw.r = sw.maxR * (1 - sw.life / sw.maxLife);
+      }
+
+      for (let i = battleState.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = battleState.floatingTexts[i];
+        ft.life -= dt; ft.y -= 32 * dt;
+        if (ft.life <= 0) battleState.floatingTexts.splice(i, 1);
+      }
+
+      checkVictoryCondition();
+    }
+
+    /* ---------------- LÓGICA DE LAS 9 ARMAS ---------------- */
+    function updateRobotWeapon(r, input, dt, heatPenalty) {
+      const wHealthFactor = 0.52 + 0.48 * (r.weaponHealth / 100);
+
+      if (r.wSpec.isSpin) {
+        // Spinner Vertical, Spinner Horizontal+, Tambor Rotatorio, Spinner Integral 360°
+        if (input.action && r.boostEnergy >= 99 && r.boostTime <= 0 && r.z <= 2) {
+          r.boostTime = 0.72; r.boostEnergy = 0; sound.playBoost();
+        }
+        if (r.boostTime > 0) r.boostTime -= dt;
+        else r.boostEnergy = Math.min(100, r.boostEnergy + 20 * dt * heatPenalty);
+
+        const maxRpmCap = 48 + 0.52 * r.weaponHealth;
+        const baseAccel = r.weapon === 'fullbody' ? 24 : (r.weapon === 'drum' ? 42 : 34);
+        const rpmAccel = (r.boostTime > 0 ? 60 : baseAccel) * wHealthFactor * heatPenalty;
+        r.rpm = Math.min(maxRpmCap, r.rpm + rpmAccel * dt);
+
+        const visSpd = r.weapon === 'drum' ? 42 : (r.weapon === 'fullbody' ? 22 : 30);
+        r.spinnerPhase += (0.6 + (r.rpm / 100) * visSpd) * dt;
+
+        // Barrido extendido para Spinner Horizontal+
+        if (r.weapon === 'horizontal' && r.rpm > 24 && r.hitCooldown <= 0 && r.z < 12) {
+          checkHorizontalBladeSweep(r);
+        }
+
+      } else if (r.weapon === 'flamethrower') {
+        // 5. LANZALLAMAS
+        if (input.action && r.fuel > 4 && r.z < 12) {
+          r.fuel = Math.max(0, r.fuel - 32 * dt);
+          const fx = Math.cos(r.angle), fy = Math.sin(r.angle);
+          const nozX = r.x + fx * (r.radius + 6);
+          const nozY = r.y + fy * (r.radius + 6);
+          spawnFlameParticle(nozX, nozY, r.angle);
+          spawnFlameParticle(nozX, nozY, r.angle);
+          sound.playFlameTick();
+
+          // Daño térmico continuo en cono frontal
+          const range = 155 + r.spec.reachBonus;
+          for (const v of battleState.robots) {
+            if (v === r || !v.alive || v.team === r.team || v.z > 25) continue;
+            const dx = v.x - nozX, dy = v.y - nozY;
+            const d = Math.hypot(dx, dy);
+            if (d < range && d > 0) {
+              const dot = (dx / d) * fx + (dy / d) * fy;
+              if (dot > 0.74) {
+                const burnDmg = 21 * wHealthFactor * dt;
+                v.hp = Math.max(0, v.hp - burnDmg);
+                r.damageDealt += burnDmg;
+                v.heat = Math.min(100, v.heat + 34 * dt);
+                if (v.hp <= 0 && v.alive) triggerKO(v);
+              }
+            }
+          }
+        } else {
+          r.fuel = Math.min(100, r.fuel + 22 * dt * heatPenalty);
+        }
+
+      } else if (r.weapon === 'hammer' || r.weapon === 'hammersaw') {
+        // 2. MARTILLO NEUMÁTICO y 6. HAMMER SAW
+        const recharge = (r.weapon === 'hammersaw' ? 38 : 50) * wHealthFactor * heatPenalty;
+        if (r.hammerState === 'idle') {
+          r.weaponCharge = Math.min(100, r.weaponCharge + recharge * dt);
+          if (input.action && r.weaponCharge >= 99 && r.z < 10) {
+            r.hammerState = 'strike';
+            r.weaponCharge = 0;
+            r.hammerHitDone = false;
+            r.sawTimer = 0.45;
+            sound.playHammerSwing();
+          }
+        } else if (r.hammerState === 'strike') {
+          r.hammerSwing += dt * 11;
+          if (r.hammerSwing >= 1) {
+            r.hammerSwing = 1;
+            if (r.weapon === 'hammer') {
+              if (!r.hammerHitDone) { r.hammerHitDone = true; executeHammerStrike(r); }
+              r.hammerState = 'retract';
+            } else {
+              // Hammer Saw sierra durante ~0.45s
+              r.sawTimer -= dt;
+              executeHammerSawTick(r, dt);
+              if (r.sawTimer <= 0) r.hammerState = 'retract';
+            }
+          }
+        } else if (r.hammerState === 'retract') {
+          r.hammerSwing -= dt * 4.0;
+          if (r.hammerSwing <= 0) { r.hammerSwing = 0; r.hammerState = 'idle'; }
+        }
+
+      } else if (r.weapon === 'clamp') {
+        // 7. PINZA HIDRÁULICA
+        if (input.action && r.clampEnergy > 2 && r.z < 10) {
+          r.clampAnim = Math.min(1, r.clampAnim + dt * 9);
+          if (!r.grabTarget) {
+            // Intentar atrapar rival delante
+            const fx = Math.cos(r.angle), fy = Math.sin(r.angle);
+            const reach = r.radius + 26 + r.spec.reachBonus;
+            for (const v of battleState.robots) {
+              if (v === r || !v.alive || v.team === r.team || v.z > 15 || v.grabbedBy) continue;
+              const dx = v.x - r.x, dy = v.y - r.y;
+              const d = Math.hypot(dx, dy);
+              if (d < reach + v.radius && ((dx / d) * fx + (dy / d) * fy) > 0.65) {
+                r.grabTarget = v;
+                v.grabbedBy = r;
+                r.grabTimer = 2.4;
+                r.flipsOrGrabs += 1;
+                sound.playClampSnap();
+                spawnFloatingText(v.x, v.y - 14, '¡ATRAPADO!', '#d8b4fe');
+                break;
+              }
+            }
+          } else {
+            // Mantener agarre y daño de aplastamiento continuo
+            r.grabTimer -= dt;
+            r.clampEnergy = Math.max(0, r.clampEnergy - 38 * dt);
+            const crushDmg = 13 * wHealthFactor * dt;
+            const v = r.grabTarget;
+            v.hp = Math.max(0, v.hp - crushDmg);
+            r.damageDealt += crushDmg;
+            if (Math.random() < 0.25) spawnSparks(v.x, v.y, 2, r.weaponColor, 0.45);
+            if (v.hp <= 0 && v.alive) triggerKO(v);
+            if (r.grabTimer <= 0 || r.clampEnergy <= 2 || !v.alive) {
+              v.grabbedBy = null;
+              r.grabTarget = null;
+            }
+          }
+        } else {
+          r.clampAnim = Math.max(0, r.clampAnim - dt * 7);
+          if (r.grabTarget) { r.grabTarget.grabbedBy = null; r.grabTarget = null; }
+          r.clampEnergy = Math.min(100, r.clampEnergy + 28 * dt * heatPenalty);
+        }
+
+      } else if (r.weapon === 'flipper') {
+        // 9. LANZADOR DE ROBOTS (FLIPPER)
+        r.flipperAnim = Math.max(0, r.flipperAnim - dt * 5.5);
+        r.flipperCharge = Math.min(100, r.flipperCharge + 44 * wHealthFactor * heatPenalty * dt);
+        if (input.action && r.flipperCharge >= 99 && r.z < 10) {
+          r.flipperCharge = 0;
+          r.flipperAnim = 1;
+          executeFlipperLaunch(r);
+        }
+      }
+    }
+
+    function executeFlipperLaunch(attacker) {
+      sound.playFlipperFire();
+      const fx = Math.cos(attacker.angle), fy = Math.sin(attacker.angle);
+      const reach = attacker.radius + 32 + attacker.spec.reachBonus;
+      let launched = false;
+
+      for (const v of battleState.robots) {
+        if (v === attacker || !v.alive || v.team === attacker.team || v.z > 22) continue;
+        const dx = v.x - attacker.x, dy = v.y - attacker.y;
+        const d = Math.hypot(dx, dy);
+        if (d <= reach + v.radius && ((dx / d) * fx + (dy / d) * fy) > 0.55) {
+          launched = true;
+          if (v.grabbedBy) { v.grabbedBy.grabTarget = null; v.grabbedBy = null; }
+          const massScale = Math.sqrt(115 / v.mass);
+          v.vz = 360 * massScale; // Gran lanzamiento vertical 2.5D
+          v.z = Math.max(v.z, 4);
+          v.vx += fx * (220 * massScale);
+          v.vy += fy * (220 * massScale);
+          v.angularVel += (Math.random() < 0.5 ? 1 : -1) * (9 + Math.random() * 5);
+
+          const initDmg = 6;
+          applyDamage(attacker, v, initDmg, v.x, v.y);
+          attacker.flipsOrGrabs += 1;
+          spawnShockwave(v.x, v.y, attacker.weaponColor, 62);
+          spawnSparks(v.x, v.y, 16, attacker.weaponColor, 1.0);
+          spawnFloatingText(v.x, v.y - 18, '¡LANZADO!', '#4ade80');
+          triggerShake(9, 0.22);
+        }
+      }
+      if (!launched) {
+        spawnShockwave(attacker.x + fx * 30, attacker.y + fy * 30, '#94a3b8', 34);
+      }
+    }
+
+    function executeHammerStrike(attacker) {
+      const fx = Math.cos(attacker.angle), fy = Math.sin(attacker.angle);
+      const hitX = attacker.x + fx * (attacker.radius + 22 + attacker.spec.reachBonus);
+      const hitY = attacker.y + fy * (attacker.radius + 22 + attacker.spec.reachBonus);
+      let landed = false;
+
+      for (const victim of battleState.robots) {
+        if (victim === attacker || !victim.alive || victim.team === attacker.team || victim.z > 20) continue;
+        if (Math.hypot(victim.x - hitX, victim.y - hitY) <= victim.radius + 22) {
+          landed = true;
+          const damage = Math.round((19 + Math.random() * 6) * (0.55 + 0.45 * (attacker.weaponHealth / 100)));
+          applyDamage(attacker, victim, damage, hitX, hitY);
+          victim.weaponHealth = Math.max(20, victim.weaponHealth - 9);
+          victim.wheelHealthL = Math.max(20, victim.wheelHealthL - 6 * victim.spec.wheelArmor);
+          victim.wheelHealthR = Math.max(20, victim.wheelHealthR - 6 * victim.spec.wheelArmor);
+          victim.vx += fx * (12000 / victim.mass);
+          victim.vy += fy * (12000 / victim.mass);
+          spawnShockwave(hitX, hitY, attacker.weaponColor);
+          spawnSparks(hitX, hitY, 22, attacker.weaponColor, 1.1);
+          spawnFloatingText(hitX, hitY - 14, `¡MARTILLO! -${damage}`, '#38bdf8');
+          triggerShake(8.5, 0.22);
+          sound.playHammerImpact(true);
+        }
+      }
+      if (!landed) {
+        spawnShockwave(hitX, hitY, '#94a3b8', 36);
+        sound.playHammerImpact(false);
+      }
+    }
+
+    function executeHammerSawTick(attacker, dt) {
+      const fx = Math.cos(attacker.angle), fy = Math.sin(attacker.angle);
+      const hitX = attacker.x + fx * (attacker.radius + 22 + attacker.spec.reachBonus);
+      const hitY = attacker.y + fy * (attacker.radius + 22 + attacker.spec.reachBonus);
+
+      for (const victim of battleState.robots) {
+        if (victim === attacker || !victim.alive || victim.team === attacker.team || victim.z > 20) continue;
+        if (Math.hypot(victim.x - hitX, victim.y - hitY) <= victim.radius + 24) {
+          const dps = 52 * (0.55 + 0.45 * (attacker.weaponHealth / 100));
+          const dmg = dps * dt;
+          victim.hp = Math.max(0, victim.hp - dmg);
+          attacker.damageDealt += dmg;
+          victim.weaponHealth = Math.max(20, victim.weaponHealth - 18 * dt);
+          spawnSparks(hitX, hitY, 4, attacker.weaponColor, 1.15);
+          sound.playSawGrind();
+          if (victim.hp <= 0 && victim.alive) triggerKO(victim);
+        }
+      }
+    }
+
+    function checkHorizontalBladeSweep(attacker) {
+      const fx = Math.cos(attacker.angle), fy = Math.sin(attacker.angle);
+      const hubX = attacker.x + fx * 22, hubY = attacker.y + fy * 22;
+      const bladeR = 27 + attacker.spec.reachBonus * 0.4;
+
+      for (const victim of battleState.robots) {
+        if (victim === attacker || !victim.alive || victim.team === attacker.team || victim.z > 18) continue;
+        const dx = victim.x - hubX, dy = victim.y - hubY;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= bladeR + victim.radius - 2 && dist > 0) {
+          const nx = dx / dist, ny = dy / dist;
+          if (fx * nx + fy * ny < -0.15) continue;
+          const vDot = Math.cos(victim.angle) * (-nx) + Math.sin(victim.angle) * (-ny);
+          executeSpinnerHit(attacker, victim, nx, ny, vDot, hubX + nx * 20, hubY + ny * 20, 'horizontal');
+          return;
+        }
+      }
+    }
+
+    /* ---------------- COLISIONES ENTRE ROBOTS ---------------- */
+    function resolveRobotCollision(a, b) {
+      // Si uno está alto en el aire, pasa por encima
+      if (Math.abs(a.z - b.z) > 26) return;
+      if (a.grabTarget === b || b.grabTarget === a) return;
+
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const extraR = (a.weapon === 'fullbody' ? 6 : 0) + (b.weapon === 'fullbody' ? 6 : 0);
+      const minDist = a.radius + b.radius + extraR;
+      if (dist >= minDist || dist === 0) return;
+
+      const nx = dx / dist, ny = dy / dist;
+      const invMassA = 1 / a.mass, invMassB = 1 / b.mass;
+      const totalInv = invMassA + invMassB;
+      const overlap = minDist - dist;
+
+      a.x -= nx * overlap * (invMassA / totalInv);
+      a.y -= ny * overlap * (invMassA / totalInv);
+      b.x += nx * overlap * (invMassB / totalInv);
+      b.y += ny * overlap * (invMassB / totalInv);
+
+      const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+      const velAlongNormal = rvx * nx + rvy * ny;
+      if (velAlongNormal < 0) {
+        const j = -(1 + 0.45) * velAlongNormal / totalInv;
+        a.vx -= j * invMassA * nx; a.vy -= j * invMassA * ny;
+        b.vx += j * invMassB * nx; b.vy += j * invMassB * ny;
+      }
+
+      if (a.team === b.team || !a.alive || !b.alive) return;
+
+      const cx = (a.x + b.x) * 0.5, cy = (a.y + b.y) * 0.5;
+      const aDot = Math.cos(a.angle) * nx + Math.sin(a.angle) * ny;
+      const bDot = Math.cos(b.angle) * (-nx) + Math.sin(b.angle) * (-ny);
+
+      const aHits = a.wSpec.isSpin && a.rpm > 24 && a.hitCooldown <= 0 && (a.weapon === 'fullbody' || aDot > 0.56);
+      const bHits = b.wSpec.isSpin && b.rpm > 24 && b.hitCooldown <= 0 && (b.weapon === 'fullbody' || bDot > 0.56);
+
+      if (aHits && bHits) {
+        const dmgB = Math.round(8 + (a.rpm / 100) * 14);
+        const dmgA = Math.round(8 + (b.rpm / 100) * 14);
+        applyDamage(a, b, dmgB, cx, cy);
+        applyDamage(b, a, dmgA, cx, cy);
+        const imp = 24000 + ((a.rpm + b.rpm) / 200) * 22000;
+        a.vx -= nx * (imp / a.mass); a.vy -= ny * (imp / a.mass);
+        b.vx += nx * (imp / b.mass); b.vy += ny * (imp / b.mass);
+        a.rpm = Math.max(18, a.rpm - 38); b.rpm = Math.max(18, b.rpm - 38);
+        a.hitCooldown = 0.26; b.hitCooldown = 0.26;
+        spawnSparks(cx, cy, 28, '#fde047', 1.35);
+        spawnFloatingText(cx, cy - 16, '¡CHOQUE DE ARMAS!', '#fbbf24');
+        triggerShake(10, 0.25);
+        sound.playMetalHit(1.0);
+        return;
+      }
+
+      if (aHits) executeSpinnerHit(a, b, nx, ny, bDot, cx, cy, a.weapon);
+      else if (bHits) executeSpinnerHit(b, a, -nx, -ny, aDot, cx, cy, b.weapon);
+    }
+
+    function executeSpinnerHit(attacker, victim, nx, ny, victimFacingDot, cx, cy, type) {
+      const rpmNorm = attacker.rpm / 100;
+      const ke = 0.3 + 0.7 * (rpmNorm * rpmNorm);
+
+      let zoneMult = 1.24;
+      let label = '¡FLANCO!';
+      if (victim.spec.flankImmune) {
+        zoneMult = 1.0; label = '';
+      } else if (victimFacingDot > 0.55) {
+        zoneMult = 1 - victim.spec.wedgeMitigation; label = '';
+      } else if (victimFacingDot < -0.5) {
+        zoneMult = 1.44; label = '¡POR DETRÁS!';
+      }
+
+      const baseDmg = type === 'drum' ? (6 + ke * 16) : (type === 'fullbody' ? (8 + ke * 22) : (7 + ke * 20));
+      const damage = Math.round(baseDmg * zoneMult);
+      applyDamage(attacker, victim, damage, cx, cy);
+
+      // Desgaste de ruedas
+      const wheelDmg = (5 + ke * 8) * victim.spec.wheelArmor;
+      if (Math.random() < 0.5) victim.wheelHealthL = Math.max(18, victim.wheelHealthL - wheelDmg);
+      else victim.wheelHealthR = Math.max(18, victim.wheelHealthR - wheelDmg);
+
+      // Impulsos según tipo de spinner
+      const knock = (type === 'drum' ? 15000 : 21000) + ke * 24000;
+      victim.vx += nx * (knock / victim.mass);
+      victim.vy += ny * (knock / victim.mass);
+
+      if (type === 'horizontal' || type === 'fullbody') {
+        const tang = 14000 + ke * 18000;
+        victim.vx += (-ny) * (tang / victim.mass);
+        victim.vy += nx * (tang / victim.mass);
+        victim.angularVel += (180000 / victim.inertia) * (0.6 + ke);
+      } else {
+        victim.angularVel += (Math.random() < 0.5 ? 1 : -1) * (130000 / victim.inertia) * (0.5 + ke);
+      }
+
+      // Tambor rotatorio y Spinner Vertical levantan ligeramente (mini-salto z)
+      if ((type === 'drum' || type === 'spinner') && ke > 0.55) {
+        victim.vz = Math.max(victim.vz, (type === 'drum' ? 165 : 130) * Math.sqrt(110 / victim.mass));
+        victim.z = Math.max(victim.z, 3);
+      }
+
+      attacker.vx -= nx * (knock * 0.28 / attacker.mass);
+      attacker.vy -= ny * (knock * 0.28 / attacker.mass);
+      attacker.rpm = Math.max(20, attacker.rpm - (type === 'drum' ? 16 : 26) - rpmNorm * 24);
+      attacker.weaponHealth = Math.max(25, attacker.weaponHealth - (type === 'drum' ? 0.8 : 1.7));
+      attacker.hitCooldown = type === 'drum' ? 0.18 : 0.26;
+
+      spawnSparks(cx, cy, Math.floor(14 + ke * 22), attacker.weaponColor, 0.95 + ke * 0.55);
+      if (damage >= 16) spawnDebris(cx, cy, victim.chassisColor, 3);
+      spawnFloatingText(cx, cy - 12, label ? `${label} -${damage}` : `-${damage}`, '#fde047');
+      triggerShake(4.5 + ke * 6.5, 0.16 + ke * 0.1);
+      sound.playMetalHit(0.45 + ke * 0.55);
+    }
+
+    function applyDamage(attacker, victim, amount, cx, cy) {
+      attacker.damageDealt += amount;
+      applyDirectDamage(victim, amount, cx, cy);
+    }
+
+    function applyDirectDamage(victim, amount, cx, cy) {
+      victim.hp = Math.max(0, victim.hp - amount);
+      if (victim.scars.length < 14 && amount >= 7) {
+        const dx = cx - victim.x, dy = cy - victim.y;
+        const cos = Math.cos(-victim.angle), sin = Math.sin(-victim.angle);
+        victim.scars.push({
+          x: Math.max(-20, Math.min(20, dx * cos - dy * sin)),
+          y: Math.max(-16, Math.min(16, dx * sin + dy * cos)),
+          r: 2.2 + Math.random() * 2.4
+        });
+      }
+      if (victim.hp <= 0 && victim.alive) triggerKO(victim);
+    }
+
+    function triggerKO(victim) {
+      victim.alive = false;
+      if (victim.grabTarget) { victim.grabTarget.grabbedBy = null; victim.grabTarget = null; }
+      if (victim.grabbedBy) { victim.grabbedBy.grabTarget = null; victim.grabbedBy = null; }
+      spawnSparks(victim.x, victim.y, 44, '#f97316', 1.6);
+      spawnDebris(victim.x, victim.y, victim.chassisColor, 9);
+      spawnSmoke(victim.x, victim.y, 12);
+      spawnFloatingText(victim.x, victim.y - 20, '¡K.O.!', '#ef4444');
+      triggerShake(14, 0.4);
+      sound.playKO();
+    }
+
+    function checkVictoryCondition() {
+      const t1 = battleState.robots.some(r => r.team === 1 && r.alive);
+      const t2 = battleState.robots.some(r => r.team === 2 && r.alive);
+      if (!t1 || !t2) {
+        battleState.gameOver = true;
+        battleState.running = false;
+        sound.updateSpinnerHum(0, false);
+        sound.playHorn(true);
+        showGameOver(t1 ? 1 : (t2 ? 2 : 0), '¡Combate decidido por K.O.!');
+      }
+    }
+
+    function endBattleByTime() {
+      battleState.gameOver = true;
+      battleState.running = false;
+      sound.updateSpinnerHum(0, false);
+      sound.playHorn(true);
+      const pct1 = battleState.robots.filter(r => r.team === 1).reduce((s, r) => s + (r.hp / r.maxHp), 0);
+      const pct2 = battleState.robots.filter(r => r.team === 2).reduce((s, r) => s + (r.hp / r.maxHp), 0);
+      showGameOver(pct1 > pct2 ? 1 : (pct2 > pct1 ? 2 : 0), 'Tiempo agotado · Decisión de los jueces por integridad restante');
+    }
+
+    function showGameOver(winnerTeam, reason) {
+      updateBattleHUD();
+      const title = document.getElementById('winner-title');
+      const sub = document.getElementById('winner-subtitle');
+      const tbody = document.getElementById('stats-tbody');
+
+      if (winnerTeam === 1) {
+        title.textContent = currentMode.startsWith('2v2') ? '¡VICTORIA EQUIPO AZUL!' : `¡GANA ${battleState.robots[0].name.toUpperCase()}!`;
+        title.style.color = '#60a5fa';
+      } else if (winnerTeam === 2) {
+        title.textContent = currentMode.startsWith('2v2') ? '¡VICTORIA EQUIPO ROJO!' : `¡GANA ${battleState.robots[1].name.toUpperCase()}!`;
+        title.style.color = '#f87171';
+      } else {
+        title.textContent = '¡EMPATE TÉCNICO!';
+        title.style.color = '#fbbf24';
+      }
+
+      sub.textContent = reason;
+      tbody.innerHTML = battleState.robots.map(r => `
+        <tr>
+          <td style="display:flex; align-items:center; gap:0.4rem; font-weight:600;">
+            <span class="color-dot" style="background:${r.chassisColor};"></span> ${r.name}
+          </td>
+          <td style="color:var(--text-muted); font-size:0.73rem;">${r.spec.shortName} · ${r.wSpec.shortName}</td>
+          <td style="color:${r.alive ? '#4ade80' : '#f87171'}; font-weight:700;">${r.alive ? Math.round((r.hp / r.maxHp) * 100) + '% HP' : 'K.O.'}</td>
+          <td>${Math.round(r.damageDealt)}</td>
+          <td>${r.flipsOrGrabs}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('gameover-overlay').classList.remove('hidden');
+    }
+
+    /* ---------------- RENDERIZADO DE LA ARENA ---------------- */
+    function renderArena() {
+      const ctx = arenaCtx;
+      const scale = arenaCanvas.width / ARENA_SIZE;
+      const nowSec = performance.now() * 0.001;
+
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      if (battleState.shakeTime > 0 && battleState.shakeIntensity > 0) {
+        ctx.translate((Math.random() - 0.5) * battleState.shakeIntensity * 2, (Math.random() - 0.5) * battleState.shakeIntensity * 2);
+      }
+
+      // 1. Suelo metálico industrial
+      ctx.fillStyle = '#181e29';
+      ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.lineWidth = 1;
+      for (let i = WALL_THICKNESS; i < ARENA_SIZE - WALL_THICKNESS; i += 48) {
+        ctx.beginPath(); ctx.moveTo(i, WALL_THICKNESS); ctx.lineTo(i, ARENA_SIZE - WALL_THICKNESS); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(WALL_THICKNESS, i); ctx.lineTo(ARENA_SIZE - WALL_THICKNESS, i); ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.14)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ARENA_SIZE / 2, ARENA_SIZE / 2, 118, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ARENA_SIZE / 2, WALL_THICKNESS); ctx.lineTo(ARENA_SIZE / 2, ARENA_SIZE - WALL_THICKNESS); ctx.stroke();
+
+      // Zonas de salida
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.07)';
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.28)';
+      ctx.fillRect(WALL_THICKNESS + 24, 150, 145, ARENA_SIZE - 300);
+      ctx.strokeRect(WALL_THICKNESS + 24, 150, 145, ARENA_SIZE - 300);
+
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.07)';
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
+      ctx.fillRect(ARENA_SIZE - WALL_THICKNESS - 169, 150, 145, ARENA_SIZE - 300);
+      ctx.strokeRect(ARENA_SIZE - WALL_THICKNESS - 169, 150, 145, ARENA_SIZE - 300);
+
+      // 2. Marcas persistentes (derrapes, quemaduras, arañazos)
+      ctx.drawImage(marksCanvas, 0, 0);
+
+      // 3. Metralla
+      for (const d of battleState.debris) {
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.angle);
+        ctx.globalAlpha = Math.min(1, d.life);
+        ctx.fillStyle = d.color;
+        ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+        ctx.restore();
+      }
+
+      // 4. Muros de peligro y esquinas reforzadas
+      ctx.fillStyle = '#0f131b';
+      ctx.fillRect(0, 0, ARENA_SIZE, WALL_THICKNESS);
+      ctx.fillRect(0, ARENA_SIZE - WALL_THICKNESS, ARENA_SIZE, WALL_THICKNESS);
+      ctx.fillRect(0, 0, WALL_THICKNESS, ARENA_SIZE);
+      ctx.fillRect(ARENA_SIZE - WALL_THICKNESS, 0, WALL_THICKNESS, ARENA_SIZE);
+
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([16, 14]);
+      ctx.strokeRect(WALL_THICKNESS - 3, WALL_THICKNESS - 3, ARENA_SIZE - (WALL_THICKNESS - 3) * 2, ARENA_SIZE - (WALL_THICKNESS - 3) * 2);
+      ctx.restore();
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(WALL_THICKNESS, WALL_THICKNESS, ARENA_SIZE - WALL_THICKNESS * 2, ARENA_SIZE - WALL_THICKNESS * 2);
+
+      // 5. Robots ordenados por altura z (los que vuelan se dibujan encima)
+      const sortedRobots = [...battleState.robots].sort((a, b) => a.z - b.z);
+      for (const r of sortedRobots) {
+        drawRobotShape(ctx, r, nowSec);
+      }
+
+      // 6. Ondas de choque
+      for (const sw of battleState.shockwaves) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Partículas (fuego, chispas, humo)
+      for (const p of battleState.particles) {
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (p.type === 'spark') {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.size;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028); ctx.stroke();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 8. Textos flotantes
+      ctx.font = '700 17px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of battleState.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = '#090b0f';
+        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    /* ---------------- BUCLE PRINCIPAL Y EVENTOS UI ---------------- */
+    function battleLoop(ts) {
+      if (!battleState.running) return;
+      const dt = Math.min(0.04, (ts - battleState.lastFrameTime) / 1000 || 0.016);
+      battleState.lastFrameTime = ts;
+
+      if (!battleState.paused && !battleState.gameOver) {
+        updateBattle(dt);
+        updateBattleHUD();
+      }
+
+      renderArena();
+      requestAnimationFrame(battleLoop);
+    }
+
+    function startBattle() {
+      sound.init();
+      sound.playHorn(false);
+      lobbyScreen.classList.add('hidden');
+      battleScreen.classList.remove('hidden');
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+
+      document.getElementById('hud-mode-label').textContent = MODE_TEMPLATES[currentMode].label;
+      document.getElementById('hud-ai-badge').textContent = `IA: ${AI_DIFFICULTIES[selectedAILevel].label.toUpperCase()}`;
+      marksCtx.clearRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+
+      battleState = {
+        running: true, paused: false, gameOver: false,
+        timeRemaining: selectedDuration, robots: createBattleRobots(),
+        particles: [], debris: [], shockwaves: [], floatingTexts: [],
+        shakeTime: 0, shakeIntensity: 0, lastFrameTime: performance.now(), markFadeTimer: 0
+      };
+
+      buildBattleHUD();
+      updateBattleHUD();
+      resizeArenaCanvas();
+      requestAnimationFrame(battleLoop);
+    }
+
+    function togglePause() {
+      if (battleState.gameOver) return;
+      battleState.paused = !battleState.paused;
+      document.getElementById('pause-overlay').classList.toggle('hidden', !battleState.paused);
+      if (battleState.paused) sound.updateSpinnerHum(0, false);
+      else battleState.lastFrameTime = performance.now();
+    }
+
+    function returnToLobby() {
+      battleState.running = false;
+      battleState.paused = false;
+      sound.updateSpinnerHum(0, false);
+      battleScreen.classList.add('hidden');
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      lobbyScreen.classList.remove('hidden');
+      renderLobbyCards();
+      requestAnimationFrame(animateLobbyPreviews);
+    }
+
+    function toggleMute() {
+      sound.init();
+      sound.setMuted(!sound.muted);
+      document.getElementById('btn-lobby-mute').textContent = sound.muted ? '🔇 Sonido: OFF' : '🔊 Sonido: ON';
+      document.getElementById('btn-battle-mute').textContent = sound.muted ? '🔇' : '🔊';
+    }
+
+    document.getElementById('btn-start-battle').addEventListener('click', startBattle);
+    document.getElementById('btn-pause').addEventListener('click', togglePause);
+    document.getElementById('btn-resume').addEventListener('click', togglePause);
+    document.getElementById('btn-restart').addEventListener('click', startBattle);
+    document.getElementById('btn-rematch').addEventListener('click', startBattle);
+    document.getElementById('btn-back-lobby').addEventListener('click', returnToLobby);
+    document.getElementById('btn-pause-lobby').addEventListener('click', returnToLobby);
+    document.getElementById('btn-gameover-lobby').addEventListener('click', returnToLobby);
+    document.getElementById('btn-lobby-mute').addEventListener('click', toggleMute);
+    document.getElementById('btn-battle-mute').addEventListener('click', toggleMute);
+
+    window.onload = function () {
+      renderLobbyCards();
+      requestAnimationFrame(animateLobbyPreviews);
+    };
+  </script>
+</body>
+</html>
